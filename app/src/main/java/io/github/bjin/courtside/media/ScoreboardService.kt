@@ -29,6 +29,8 @@ import androidx.core.content.ContextCompat
 import io.github.bjin.courtside.R
 import io.github.bjin.courtside.core.ActionKind
 import io.github.bjin.courtside.core.Feedback
+import io.github.bjin.courtside.core.MediaTitleLabels
+import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.RemoteInput
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.watchTitle
@@ -110,7 +112,7 @@ class ScoreboardService : Service() {
 
         val settings = app.settings.settings.value
         applyVolumeMode(settings.volumeReset)
-        publishMetadata(Published(currentTitle(), app.controller.feedback.value, armed = false))
+        publishMetadata(currentPublished())
         publishPlaybackState(PlaybackState.STATE_PLAYING)
         session.isActive = true
         goForeground()
@@ -160,7 +162,7 @@ class ScoreboardService : Service() {
                 controller.resetArmedUntil,
                 app.settings.settings.map { it.highlightServer }.distinctUntilChanged(),
             ) { state, feedback, armed, markServer ->
-                Published(watchTitle(state, markServer), feedback, armed != null)
+                Published(state, feedback, armed != null, markServer)
             }.collect { latest ->
                 // One action changes score, feedback and arm state one after another on this thread.
                 // Publishing once, right after the action, gives the watch a single consistent update
@@ -185,9 +187,7 @@ class ScoreboardService : Service() {
 
     private fun refreshLanguage() {
         textContext = LanguageStore.localizedContext(this)
-        publishMetadata(
-            Published(currentTitle(), app.controller.feedback.value, app.controller.resetArmedUntil.value != null),
-        )
+        publishMetadata(currentPublished())
         scheduleNotification()
     }
 
@@ -216,11 +216,12 @@ class ScoreboardService : Service() {
     }
 
     private fun publishMetadata(published: Published) {
+        val title = mediaTitle(published.state, published.markServer)
         val status = statusLine(published.feedback, published.armed)
         session.setMetadata(
             MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, published.title)
-                .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, published.title)
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, status)
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, status)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, textContext.getString(R.string.app_name))
@@ -248,7 +249,24 @@ class ScoreboardService : Service() {
             null
         }
 
-    private fun currentTitle() = watchTitle(app.controller.state.value, app.settings.settings.value.highlightServer)
+    private fun currentPublished() = Published(
+        app.controller.state.value,
+        app.controller.feedback.value,
+        app.controller.resetArmedUntil.value != null,
+        app.settings.settings.value.highlightServer,
+    )
+
+    private fun currentTitle() = mediaTitle(app.controller.state.value, app.settings.settings.value.highlightServer)
+
+    private fun mediaTitle(state: ScoreState, markServer: Boolean) = watchTitle(
+        state,
+        markServer,
+        MediaTitleLabels(
+            games = textContext.getString(R.string.media_games_prefix),
+            sets = textContext.getString(R.string.media_sets_prefix),
+            finished = textContext.getString(R.string.media_match_finished),
+        ),
+    )
 
     private fun statusLine(feedback: Feedback?, armed: Boolean): String = textContext.getString(
         when {
@@ -341,7 +359,7 @@ class ScoreboardService : Service() {
     )
 
     /** Score title (with the serve mark), last action and reset arm state, as the watch shows them. */
-    private data class Published(val title: String, val feedback: Feedback?, val armed: Boolean)
+    private data class Published(val state: ScoreState, val feedback: Feedback?, val armed: Boolean, val markServer: Boolean)
 
     companion object {
         private const val TAG = "ScoreboardService"

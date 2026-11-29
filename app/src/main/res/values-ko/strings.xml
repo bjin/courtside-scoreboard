@@ -77,4 +77,7 @@
     <string name="match_games_sets">게임 %1$d–%2$d · 세트 %3$d–%4$d</string>
     <string name="match_tie_break">타이브레이크</string>
     <string name="match_final_sets">경기 종료 · 최종 세트 점수</string>
+    <string name="media_games_prefix">G</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">종료</string>
 </resources>

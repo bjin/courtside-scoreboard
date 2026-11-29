@@ -1,7 +1,7 @@
 # Contributor and agent rules
 
-Courtside is a landscape Android badminton scoreboard with touch and standard phone-media
-controls. Read [README.md](README.md) for user behavior and [DEVELOPMENT.md](DEVELOPMENT.md)
+Courtside is a landscape Android scoreboard for badminton and padel with touch and standard
+phone-media controls. Read [README.md](README.md) for user behavior and [DEVELOPMENT.md](DEVELOPMENT.md)
 for architecture, builds, tests, signing, versioning, releases, and debugging. Device support
 claims must follow the evidence in [docs/watch-compatibility.md](docs/watch-compatibility.md).
 

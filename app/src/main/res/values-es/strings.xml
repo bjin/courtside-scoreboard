@@ -74,4 +74,7 @@
     <string name="match_games_sets">Juegos %1$d–%2$d · Sets %3$d–%4$d</string>
     <string name="match_tie_break">Desempate</string>
     <string name="match_final_sets">Partido terminado · Resultado en sets</string>
+    <string name="media_games_prefix">J</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">Fin</string>
 </resources>

@@ -43,11 +43,22 @@ object ModeYaml {
             "Game, set and match win rules must be declared together"
         }
         val display = root["display"].fields("display", "media_title", "serve_indicator")
-        val levels = if (set == null) listOf("points") else listOf("points", "games", "sets")
-        require(display["media_title"] == levels) { "Invalid media_title" }
+        val titleFields = mediaTitle(display["media_title"], tracksSets = set != null)
         val indicator = display["serve_indicator"]
         require(indicator == null || indicator == "last_point_winner") { "Invalid serve_indicator" }
-        return ScoringMode(id, name, game, set, match, indicator != null, source)
+        return ScoringMode(id, name, game, set, match, titleFields, indicator != null, source)
+    }
+
+    private fun mediaTitle(value: Any?, tracksSets: Boolean): List<MediaScoreField> {
+        require(value is List<*> && value.size in 1..3) { "Invalid media_title" }
+        val fields = value.map { entry ->
+            requireNotNull(MediaScoreField.entries.find { it.yamlName == entry }) { "Unknown media_title field" }
+        }
+        require(fields.first() == MediaScoreField.POINTS && fields.distinct().size == fields.size) {
+            "media_title must start with points and its fields must be unique"
+        }
+        require(tracksSets || fields.size == 1) { "media_title requires game and set scoring" }
+        return fields
     }
 
     private fun gameRules(value: Any?): GameRules {

@@ -9,6 +9,7 @@ import io.cucumber.java.en.When
 import io.github.bjin.courtside.core.ModeYaml
 import io.github.bjin.courtside.core.Cancellable
 import io.github.bjin.courtside.core.DelayedRunner
+import io.github.bjin.courtside.core.MediaTitleLabels
 import io.github.bjin.courtside.core.ScoreSnapshot
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.ScoreStore
@@ -63,6 +64,11 @@ class ScoringSteps {
     @Then("the active mode is {string}")
     fun activeMode(id: String) {
         assertEquals(id, state.mode.id)
+    }
+
+    @When("the player swaps sides")
+    fun swap() {
+        state = state.swapSides()
     }
 
     @When("the left team wins {int} rally/rallies")
@@ -154,6 +160,6 @@ class ScoringSteps {
 
     @Then("the media title is {string}")
     fun mediaTitle(expected: String) {
-        assertEquals(expected, watchTitle(state, markServer = true))
+        assertEquals(expected, watchTitle(state, markServer = true, labels = MediaTitleLabels("J", "S", "Fin")))
     }
 }

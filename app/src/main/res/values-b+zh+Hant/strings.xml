@@ -74,4 +74,7 @@
     <string name="match_games_sets">局 %1$d–%2$d · 盤 %3$d–%4$d</string>
     <string name="match_tie_break">搶七</string>
     <string name="match_final_sets">比賽結束 · 最終盤數</string>
+    <string name="media_games_prefix">局</string>
+    <string name="media_sets_prefix">盤</string>
+    <string name="media_match_finished">結束</string>
 </resources>

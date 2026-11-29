@@ -4,7 +4,7 @@
 [![Latest release, including pre-releases](https://img.shields.io/github/v/release/bjin/courtside-scoreboard?include_prereleases)](https://github.com/bjin/courtside-scoreboard/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Turn an Android phone into a badminton scoreboard you can control from your wrist.**
+**Turn an Android phone into a badminton or padel scoreboard you can control from your wrist.**
 
 Place your phone beside the court in landscape orientation. Courtside shows two large scores,
 with digits designed to be readable from about 6 metres away. Add points by tapping the screen,
@@ -73,6 +73,17 @@ You do not need a watch or remote:
 
 The screen stays on by default. English, Simplified and Traditional Chinese, Japanese, Korean,
 German, French, and Spanish are available in the menu.
+
+### Score a padel match
+
+Open the menu, select **Padel** under **Mode**, then confirm to start a new match. The scoreboard
+tracks points, games, and sets. At 40–40, a pair needs two consecutive points to win the game.
+At 6–6 in games, the tie-break goes to at least seven points with a two-point lead. The first pair
+to win two sets wins the match.
+
+Touch and media controls work in both modes. A padel media title such as `40–30 · G4–3 · S1–0`
+puts the current points first, followed by games and sets. **UNDO** can reopen a completed game,
+set, or match. Use **SWAP** when the players change ends.
 
 ## Install
 

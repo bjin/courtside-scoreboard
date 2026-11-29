@@ -77,4 +77,7 @@
     <string name="match_games_sets">ゲーム %1$d–%2$d · セット %3$d–%4$d</string>
     <string name="match_tie_break">タイブレーク</string>
     <string name="match_final_sets">試合終了 · セット数</string>
+    <string name="media_games_prefix">G</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">終了</string>
 </resources>

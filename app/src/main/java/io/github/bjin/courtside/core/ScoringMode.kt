@@ -10,11 +10,18 @@ data class ScoringMode internal constructor(
     internal val game: GameRules,
     internal val set: SetRules?,
     internal val match: MatchRules?,
+    internal val mediaTitle: List<MediaScoreField>,
     val showLastPointWinner: Boolean,
     internal val sourceYaml: String,
 ) {
     internal val strategy: ScoringStrategy = RuleBasedScoring(this)
     val tracksSets: Boolean get() = set != null
+}
+
+internal enum class MediaScoreField(val yamlName: String) {
+    POINTS("points"),
+    GAMES("games"),
+    SETS("sets"),
 }
 
 internal data class GameRules(

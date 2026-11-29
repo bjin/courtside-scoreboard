@@ -74,4 +74,7 @@
     <string name="match_games_sets">Spiele %1$d–%2$d · Sätze %3$d–%4$d</string>
     <string name="match_tie_break">Tie-Break</string>
     <string name="match_final_sets">Match beendet · Endstand in Sätzen</string>
+    <string name="media_games_prefix">G</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">Ende</string>
 </resources>
