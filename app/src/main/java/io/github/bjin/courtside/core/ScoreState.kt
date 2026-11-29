@@ -37,9 +37,11 @@ class ScoreState private constructor(
     val right: Int get() = score.points[teamOn(Side.RIGHT)]
     val canUndo: Boolean get() = history.isNotEmpty()
     val matchWinner: Side? get() = score.winner?.let(::sideOf)
+    val tieBreak: TieBreak? get() = score.tieBreak
 
     fun scoreOf(side: Side): Int = if (side == Side.LEFT) left else right
-    fun pointsLabel(side: Side): String = mode.game.label(score.points, teamOn(side))
+    fun pointsLabel(side: Side): String =
+        if (tieBreak != null) scoreOf(side).toString() else mode.game.label(score.points, teamOn(side))
     fun gamesOf(side: Side): Int = score.games[teamOn(side)]
     fun setsOf(side: Side): Int = score.sets[teamOn(side)]
 

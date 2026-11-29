@@ -10,6 +10,7 @@ import io.github.bjin.courtside.core.ModeYaml
 import io.github.bjin.courtside.core.ScoreSnapshot
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.Side
+import io.github.bjin.courtside.core.TieBreak
 import io.github.bjin.courtside.core.badmintonMode
 import io.github.bjin.courtside.core.badmintonYaml
 import io.github.bjin.courtside.core.bundledModeYaml
@@ -78,6 +79,17 @@ class ScoringSteps {
         assertNull(state.matchWinner)
     }
 
+    @Then("a set tie-break is in progress")
+    fun setTieBreak() {
+        assertEquals(TieBreak.SET, state.tieBreak)
+    }
+
+    @Then("a regular game is in progress")
+    fun regularGame() {
+        assertNull(state.tieBreak)
+        assertNull(state.matchWinner)
+    }
+
     @Given("a legacy badminton save with history {string} and sides swapped")
     fun legacyScore(history: String) {
         snapshot = ScoreSnapshot(history, swapped = true, modeYaml = null)
@@ -86,6 +98,11 @@ class ScoringSteps {
     @When("the saved match is restored")
     fun restore() {
         state = snapshot.restore(badmintonMode)
+    }
+
+    @When("the current match is saved and restored")
+    fun restoreCurrent() {
+        state = ScoreSnapshot.from(state).restore(badmintonMode)
     }
 
     @When("the current match is saved and restored with a catalog cap of {int}")

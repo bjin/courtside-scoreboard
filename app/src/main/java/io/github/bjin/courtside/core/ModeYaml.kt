@@ -35,9 +35,7 @@ object ModeYaml {
         require(name != null && name.isNotBlank() && name.length <= 80) { "Invalid mode name" }
         val scoring = root["scoring"].fields("scoring", "game", "set", "match")
         val game = gameRules(scoring["game"])
-        val set = scoring["set"]?.fields("set", "win")?.let {
-            SetRules(winRule(it["win"], "min_games"))
-        }
+        val set = scoring["set"]?.let(::setRules)
         val match = scoring["match"]?.fields("match", "win")?.let {
             MatchRules(it["win"].fields("match win", "min_sets").number("min_sets", 1..9))
         }
@@ -70,6 +68,15 @@ object ModeYaml {
             "Point labels require an advantage label and a margin of two"
         }
         return GameRules(cap, labels, advantage, win)
+    }
+
+    private fun setRules(value: Any?): SetRules {
+        val set = value.fields("set", "win", "tie_break")
+        val win = winRule(set["win"], "min_games")
+        val tieBreak = set["tie_break"]?.fields("tie_break", "at_games_each", "win")?.let {
+            TieBreakRules(it.number("at_games_each", maxOf(1, win.minimum - 1)..99), winRule(it["win"], "min_points"))
+        }
+        return SetRules(win, tieBreak)
     }
 
     private fun winRule(value: Any?, threshold: String): WinRule {

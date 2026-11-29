@@ -37,7 +37,8 @@ internal data class WinRule(val minimum: Int, val margin: Int) {
         score[team] >= minimum && score[team] - score[team.opponent] >= margin
 }
 
-internal data class SetRules(val win: WinRule)
+internal data class TieBreakRules(val atEach: Int, val win: WinRule)
+internal data class SetRules(val win: WinRule, val tieBreak: TieBreakRules?)
 internal data class MatchRules(val minSets: Int)
 
 internal data class TeamPoints(val teamA: Int = 0, val teamB: Int = 0) {
@@ -45,6 +46,8 @@ internal data class TeamPoints(val teamA: Int = 0, val teamB: Int = 0) {
         Team.A -> teamA
         Team.B -> teamB
     }
+
+    fun tiedAt(value: Int): Boolean = teamA == value && teamB == value
 
     fun point(team: Team): TeamPoints = when (team) {
         Team.A -> copy(teamA = teamA + 1)
@@ -56,8 +59,13 @@ internal data class MatchScore(
     val points: TeamPoints = TeamPoints(),
     val games: TeamPoints = TeamPoints(),
     val sets: TeamPoints = TeamPoints(),
+    val tieBreak: TieBreak? = null,
     val winner: Team? = null,
 )
+
+enum class TieBreak {
+    SET,
+}
 
 internal interface ScoringStrategy {
     /** An ignored point returns the existing score. */
@@ -68,11 +76,24 @@ private class RuleBasedScoring(private val mode: ScoringMode) : ScoringStrategy 
     override fun point(score: MatchScore, team: Team): MatchScore {
         if (score.winner != null || mode.game.maxPoints?.let { score.points[team] >= it } == true) return score
         val points = score.points.point(team)
+        if (score.tieBreak == TieBreak.SET) {
+            val rule = checkNotNull(mode.set?.tieBreak)
+            return if (rule.win.wonBy(points, team)) {
+                finishSet(score, score.games.point(team), team)
+            } else {
+                score.copy(points = points)
+            }
+        }
         if (mode.game.win?.wonBy(points, team) != true) return score.copy(points = points)
 
         val games = score.games.point(team)
-        if (mode.set?.win?.wonBy(games, team) != true) return score.copy(points = TeamPoints(), games = games)
+        val set = checkNotNull(mode.set)
+        if (set.win.wonBy(games, team)) return finishSet(score, games, team)
+        val tieBreak = set.tieBreak?.takeIf { games.tiedAt(it.atEach) }?.let { TieBreak.SET }
+        return score.copy(points = TeamPoints(), games = games, tieBreak = tieBreak)
+    }
 
+    private fun finishSet(score: MatchScore, games: TeamPoints, team: Team): MatchScore {
         val sets = score.sets.point(team)
         return if (sets[team] == mode.match?.minSets) {
             MatchScore(games = games, sets = sets, winner = team)
