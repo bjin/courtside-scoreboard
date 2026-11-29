@@ -90,4 +90,5 @@
     <string name="scoring_mode_imported">Imported %1$s. Select it under Mode to start a match.</string>
     <string name="scoring_mode_import_unreadable">Could not read the mode file.</string>
     <string name="scoring_mode_import_invalid">This file has invalid rules or uses a reserved mode ID.</string>
+    <string name="match_super_tie_break">Super tie-break · Sets %1$d–%2$d</string>
 </resources>

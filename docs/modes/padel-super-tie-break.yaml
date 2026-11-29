@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Bin Jin <bjin@protonmail.com>
+# SPDX-License-Identifier: MIT
+schema_version: 1
+id: padel-super-tie-break
+name: "Padel · Super tie-break"
+scoring:
+  game:
+    point_labels: ["0", "15", "30", "40"]
+    advantage_label: "AV"
+    win:
+      min_points: 4
+      margin: 2
+  set:
+    win:
+      min_games: 6
+      margin: 2
+    tie_break:
+      at_games_each: 6
+      win:
+        min_points: 7
+        margin: 2
+  match:
+    win:
+      min_sets: 2
+    deciding_tie_break:
+      at_sets_each: 1
+      win:
+        min_points: 10
+        margin: 2
+display:
+  media_title: [points, games, sets]

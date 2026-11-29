@@ -81,4 +81,5 @@
     <string name="scoring_mode_imported">已导入%1$s。在“模式”中选择它即可开始比赛。</string>
     <string name="scoring_mode_import_unreadable">无法读取模式文件。</string>
     <string name="scoring_mode_import_invalid">文件包含无效规则或使用了保留的模式标识。</string>
+    <string name="match_super_tie_break">抢十 · 盘 %1$d–%2$d</string>
 </resources>

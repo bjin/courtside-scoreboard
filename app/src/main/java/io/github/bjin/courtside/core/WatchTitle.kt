@@ -36,9 +36,14 @@ private fun matchTitle(score: ScoreState, labels: MediaTitleLabels): String {
     if (score.matchWinner != null) return "${labels.finished} · $sets"
 
     val points = "${score.pointsLabel(Side.LEFT)}–${score.pointsLabel(Side.RIGHT)}"
+    val current = when (score.tieBreak) {
+        TieBreak.SET -> "TB $points"
+        TieBreak.MATCH -> "STB $points"
+        null -> points
+    }
     return score.mode.mediaTitle.mapNotNull { field ->
         when (field) {
-            MediaScoreField.POINTS -> if (score.tieBreak == null) points else "TB $points"
+            MediaScoreField.POINTS -> current
             MediaScoreField.GAMES -> if (score.tieBreak == null) {
                 "${labels.games}${score.gamesOf(Side.LEFT)}–${score.gamesOf(Side.RIGHT)}"
             } else {

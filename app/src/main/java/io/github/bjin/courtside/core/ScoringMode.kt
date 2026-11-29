@@ -46,7 +46,7 @@ internal data class WinRule(val minimum: Int, val margin: Int) {
 
 internal data class TieBreakRules(val atEach: Int, val win: WinRule)
 internal data class SetRules(val win: WinRule, val tieBreak: TieBreakRules?)
-internal data class MatchRules(val minSets: Int)
+internal data class MatchRules(val minSets: Int, val decidingTieBreak: TieBreakRules?)
 
 internal data class TeamPoints(val teamA: Int = 0, val teamB: Int = 0) {
     operator fun get(team: Team): Int = when (team) {
@@ -72,6 +72,7 @@ internal data class MatchScore(
 
 enum class TieBreak {
     SET,
+    MATCH,
 }
 
 internal interface ScoringStrategy {
@@ -83,10 +84,15 @@ private class RuleBasedScoring(private val mode: ScoringMode) : ScoringStrategy 
     override fun point(score: MatchScore, team: Team): MatchScore {
         if (score.winner != null || mode.game.maxPoints?.let { score.points[team] >= it } == true) return score
         val points = score.points.point(team)
-        if (score.tieBreak == TieBreak.SET) {
-            val rule = checkNotNull(mode.set?.tieBreak)
+        val activeTieBreak = score.tieBreak
+        if (activeTieBreak != null) {
+            val rule = checkNotNull(when (activeTieBreak) {
+                TieBreak.SET -> mode.set?.tieBreak
+                TieBreak.MATCH -> mode.match?.decidingTieBreak
+            })
             return if (rule.win.wonBy(points, team)) {
-                finishSet(score, score.games.point(team), team)
+                val games = if (activeTieBreak == TieBreak.SET) score.games.point(team) else score.games
+                finishSet(score, games, team)
             } else {
                 score.copy(points = points)
             }
@@ -102,10 +108,9 @@ private class RuleBasedScoring(private val mode: ScoringMode) : ScoringStrategy 
 
     private fun finishSet(score: MatchScore, games: TeamPoints, team: Team): MatchScore {
         val sets = score.sets.point(team)
-        return if (sets[team] == mode.match?.minSets) {
-            MatchScore(games = games, sets = sets, winner = team)
-        } else {
-            MatchScore(sets = sets)
-        }
+        val match = checkNotNull(mode.match)
+        if (sets[team] == match.minSets) return MatchScore(games = games, sets = sets, winner = team)
+        val tieBreak = match.decidingTieBreak?.takeIf { sets.tiedAt(it.atEach) }?.let { TieBreak.MATCH }
+        return MatchScore(sets = sets, tieBreak = tieBreak)
     }
 }

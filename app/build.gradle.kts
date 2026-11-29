@@ -66,7 +66,9 @@ android {
         // Core logic references android.view.KeyEvent constants only; keep JVM tests Android-free.
         unitTests.isReturnDefaultValues = true
     }
-    sourceSets.getByName("test").resources.directories.add("src/main/assets/modes")
+    sourceSets.getByName("test").resources.directories.addAll(
+        listOf("src/main/assets/modes", rootProject.file("docs/modes").absolutePath),
+    )
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

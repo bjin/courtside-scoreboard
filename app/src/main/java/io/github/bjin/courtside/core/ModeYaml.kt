@@ -52,9 +52,7 @@ object ModeYaml {
         val scoring = root["scoring"].fields("scoring", "game", "set", "match")
         val game = gameRules(scoring["game"])
         val set = scoring["set"]?.let(::setRules)
-        val match = scoring["match"]?.fields("match", "win")?.let {
-            MatchRules(it["win"].fields("match win", "min_sets").number("min_sets", 1..9))
-        }
+        val match = scoring["match"]?.let(::matchRules)
         require((game.win != null) == (set != null) && (set != null) == (match != null)) {
             "Game, set and match win rules must be declared together"
         }
@@ -104,6 +102,17 @@ object ModeYaml {
             TieBreakRules(it.number("at_games_each", maxOf(1, win.minimum - 1)..99), winRule(it["win"], "min_points"))
         }
         return SetRules(win, tieBreak)
+    }
+
+    private fun matchRules(value: Any?): MatchRules {
+        val match = value.fields("match", "win", "deciding_tie_break")
+        val minSets = match["win"].fields("match win", "min_sets").number("min_sets", 1..9)
+        val decidingTieBreak = match["deciding_tie_break"]?.fields("deciding_tie_break", "at_sets_each", "win")?.let {
+            val at = it.number("at_sets_each", 1 until minSets)
+            require(at == minSets - 1) { "The deciding tie-break must replace the final set" }
+            TieBreakRules(at, winRule(it["win"], "min_points"))
+        }
+        return MatchRules(minSets, decidingTieBreak)
     }
 
     private fun winRule(value: Any?, threshold: String): WinRule {

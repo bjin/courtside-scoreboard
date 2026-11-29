@@ -79,6 +79,7 @@ import io.github.bjin.courtside.core.ScoreLayout
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.TapGuard
+import io.github.bjin.courtside.core.TieBreak
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -214,7 +215,7 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
                         labels.getValue(side),
                     )
                 }
-                val gameAndSetDescription = if (score.mode.tracksSets && !finished) {
+                val gameAndSetDescription = if (score.mode.tracksSets && !finished && score.tieBreak != TieBreak.MATCH) {
                     stringResource(R.string.cd_game_set_score, score.gamesOf(side), score.setsOf(side))
                 } else {
                     null
@@ -279,15 +280,19 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
         }
 
         if (score.mode.tracksSets) {
-            val summary = if (finished) {
-                stringResource(R.string.match_final_sets)
-            } else {
-                val gamesAndSets = stringResource(
-                    R.string.match_games_sets,
-                    score.gamesOf(Side.LEFT), score.gamesOf(Side.RIGHT),
-                    score.setsOf(Side.LEFT), score.setsOf(Side.RIGHT),
+            val summary = when {
+                finished -> stringResource(R.string.match_final_sets)
+                score.tieBreak == TieBreak.MATCH -> stringResource(
+                    R.string.match_super_tie_break, score.setsOf(Side.LEFT), score.setsOf(Side.RIGHT),
                 )
-                if (score.tieBreak != null) "${stringResource(R.string.match_tie_break)} · $gamesAndSets" else gamesAndSets
+                else -> {
+                    val gamesAndSets = stringResource(
+                        R.string.match_games_sets,
+                        score.gamesOf(Side.LEFT), score.gamesOf(Side.RIGHT),
+                        score.setsOf(Side.LEFT), score.setsOf(Side.RIGHT),
+                    )
+                    if (score.tieBreak == TieBreak.SET) "${stringResource(R.string.match_tie_break)} · $gamesAndSets" else gamesAndSets
+                }
             }
             Text(
                 text = summary,

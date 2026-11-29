@@ -84,4 +84,5 @@
     <string name="scoring_mode_imported">%1$s 모드를 가져왔습니다. 경기를 시작하려면 모드에서 선택하세요.</string>
     <string name="scoring_mode_import_unreadable">모드 파일을 읽을 수 없습니다.</string>
     <string name="scoring_mode_import_invalid">규칙이 잘못되었거나 예약된 모드 ID를 사용하고 있습니다.</string>
+    <string name="match_super_tie_break">슈퍼 타이브레이크 · 세트 %1$d–%2$d</string>
 </resources>

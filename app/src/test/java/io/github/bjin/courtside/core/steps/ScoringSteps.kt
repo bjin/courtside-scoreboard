@@ -20,7 +20,7 @@ import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.TieBreak
 import io.github.bjin.courtside.core.badmintonMode
 import io.github.bjin.courtside.core.badmintonYaml
-import io.github.bjin.courtside.core.bundledModeYaml
+import io.github.bjin.courtside.core.modeYamlFixture
 import io.github.bjin.courtside.core.watchTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -29,7 +29,7 @@ import org.junit.Assert.assertTrue
 class ScoringSteps {
     private lateinit var state: ScoreState
     private lateinit var snapshot: ScoreSnapshot
-    private val bundled = listOf(badmintonMode, ModeYaml.decode(bundledModeYaml("padel")))
+    private val bundled = listOf(badmintonMode, ModeYaml.decode(modeYamlFixture("padel")))
     private var catalog = ModeCatalog(bundled)
     private var importRejected = false
 
@@ -43,7 +43,7 @@ class ScoringSteps {
 
     @Given("the bundled {string} mode")
     fun bundledMode(id: String) {
-        state = ScoreState.empty(ModeYaml.decode(bundledModeYaml(id)))
+        state = ScoreState.empty(bundled.single { it.id == id })
     }
 
     @When("the player confirms a switch to the bundled {string} mode")
@@ -70,6 +70,11 @@ class ScoringSteps {
     @When("the player imports a mode with ID {string} and a cap of {int} points")
     fun importWithCap(id: String, cap: Int) {
         importRules(badmintonYaml.replace("id: badminton", "id: $id").replace("max_points: 99", "max_points: $cap"))
+    }
+
+    @When("the player imports the example {string}")
+    fun importExample(id: String) {
+        importRules(modeYamlFixture(id))
     }
 
     @When("the player imports these rules:")
@@ -124,6 +129,14 @@ class ScoringSteps {
         repeat(count) { state = state.point(Side.RIGHT) }
     }
 
+    @When("the teams split {int} pairs of rallies")
+    fun splitRallies(count: Int) {
+        repeat(count) {
+            leftRallies(1)
+            rightRallies(1)
+        }
+    }
+
     @When("the left team wins {int} straight game/games")
     fun leftGames(count: Int) = leftRallies(count * 4)
 
@@ -161,6 +174,12 @@ class ScoringSteps {
     @Then("a set tie-break is in progress")
     fun setTieBreak() {
         assertEquals(TieBreak.SET, state.tieBreak)
+    }
+
+    @Then("a match tie-break is in progress")
+    fun matchTieBreak() {
+        assertEquals(TieBreak.MATCH, state.tieBreak)
+        assertNull(state.matchWinner)
     }
 
     @Then("a regular game is in progress")

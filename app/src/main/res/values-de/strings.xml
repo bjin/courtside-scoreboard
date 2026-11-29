@@ -81,4 +81,5 @@
     <string name="scoring_mode_imported">%1$s importiert. Unter Modus auswählen, um ein Spiel zu starten.</string>
     <string name="scoring_mode_import_unreadable">Die Modusdatei konnte nicht gelesen werden.</string>
     <string name="scoring_mode_import_invalid">Die Datei enthält ungültige Regeln oder eine reservierte Modus-ID.</string>
+    <string name="match_super_tie_break">Match-Tie-Break · Sätze %1$d–%2$d</string>
 </resources>

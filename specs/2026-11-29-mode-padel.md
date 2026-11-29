@@ -6,7 +6,7 @@
 ## 1. Meta
 
 - Date de rédaction · 29 novembre 2026
-- Statut · Approuvée
+- Statut · Implémentée et vérifiée
 
 ## 2. Contexte / Problème
 
@@ -91,3 +91,12 @@ Le journal des points permet à **UNDO** de revenir avant un point décisif, mê
 - **AC-9** · Un YAML compatible au nouvel identifiant devient sélectionnable après import hors ligne, sans réinstallation. Un fichier invalide ou un identifiant embarqué produit une erreur et laisse la partie et le catalogue intacts.
 - **AC-10** · Après réimport d’un identifiant personnalisé, une partie en cours reprend et s’annule selon sa définition initiale, même après redémarrage. Une nouvelle sélection de la définition mise à jour utilise les nouvelles règles.
 - **AC-11** · À 1–1 en sets, le padel embarqué démarre un troisième set et le profil super tie-break importé démarre un jeu décisif à 0–0. Dans ce profil, 10–9 continue et 11–9 conclut le match 2–1. **UNDO** rouvre le super tie-break à son score précédent.
+
+| Critères | Résultat et vérification |
+| --- | --- |
+| AC-1, AC-6, AC-10 | OK · Scénarios de reprise et de sélection. Sur Android 17, annulation du changement de mode et réimport avec reprise du match sous ses règles initiales. |
+| AC-2, AC-3, AC-4, AC-11 | OK · Scénarios de points, jeux, sets, tie-break et annulation. Sur Android 17, la variante importée passe de 10–9 à la fin du match et revient au tie-break par annulation. |
+| AC-5, AC-7 | OK · Commandes tactiles et tests instrumentés de la MediaSession. Titres exacts et mise en page des points à trois chiffres couverts par les tests JVM. |
+| AC-8, AC-9 | OK · Scénarios du catalogue et de validation YAML. Fichier d’exemple chargé depuis le sélecteur Android avec le réseau désactivé. |
+
+Le build debug et le lint passent avec 71 tests JVM, dont 18 [scénarios Gherkin](../app/src/test/resources/features/), et 8 tests instrumentés sur l’émulateur Android 17. L’affichage des titres sur montre physique reste à tester.

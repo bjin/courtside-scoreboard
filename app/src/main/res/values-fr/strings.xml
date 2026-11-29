@@ -81,4 +81,5 @@
     <string name="scoring_mode_imported">%1$s importé. Sélectionnez ce mode pour démarrer une partie.</string>
     <string name="scoring_mode_import_unreadable">Impossible de lire le fichier de mode.</string>
     <string name="scoring_mode_import_invalid">Les règles sont invalides ou le fichier utilise un identifiant réservé.</string>
+    <string name="match_super_tie_break">Super tie-break · Sets %1$d–%2$d</string>
 </resources>

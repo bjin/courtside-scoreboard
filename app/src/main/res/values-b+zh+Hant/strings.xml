@@ -81,4 +81,5 @@
     <string name="scoring_mode_imported">已匯入%1$s。在「模式」中選取即可開始比賽。</string>
     <string name="scoring_mode_import_unreadable">無法讀取模式檔案。</string>
     <string name="scoring_mode_import_invalid">檔案包含無效規則，或使用了保留的模式識別碼。</string>
+    <string name="match_super_tie_break">搶十 · 盤 %1$d–%2$d</string>
 </resources>

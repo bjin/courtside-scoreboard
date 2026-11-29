@@ -94,6 +94,8 @@ match keeps its original rules until you confirm a new match.
 
 The [badminton](app/src/main/assets/modes/badminton.yaml) and [padel](app/src/main/assets/modes/padel.yaml)
 files show the supported structure. Give a custom mode its own ID and display name.
+The [super tie-break example](docs/modes/padel-super-tie-break.yaml) replaces the third padel set
+at 1–1 with a match tie-break to at least ten points, with a two-point lead.
 
 ## Install
 

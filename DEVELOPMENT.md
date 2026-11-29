@@ -245,6 +245,19 @@ to signing secrets.
   are hollow. Spaces distinguish circles from zeroes. With highlighting off, use `L : R`.
   The subtitle/status describes the last action, including the armed-reset prompt.
 
+### Scoring mode files
+
+- Version 1 mode files have a unique `id`, a display `name`, scoring rules and media display
+  settings. Bundled and imported modes use the same decoder and strategy.
+- A capped counter declares `scoring.game.max_points`. A match declares game, set and match
+  victory thresholds. A labelled game can use `point_labels` and `advantage_label`.
+- A set can start a numeric `tie_break` at equal games. A match can use
+  `deciding_tie_break` at equal sets to replace the final set. Each tie-break specifies
+  its own point threshold and margin.
+- Start with the [bundled modes](app/src/main/assets/modes) or the
+  [super tie-break example](docs/modes/padel-super-tie-break.yaml), which is also exercised by
+  the Gherkin suite.
+
 ### Media service
 
 `media/ScoreboardService` is a `mediaPlayback` foreground service using the framework
@@ -282,9 +295,9 @@ of raw buttons, volume, and state is intentional.
 
 - `ui/` uses Jetpack Compose. The window is immersive and edge-to-edge; a swipe temporarily
   reveals system bars. Force LTR: left/right are physical court sides, independent of locale.
-- `ScoreLayout` derives geometry from the actual window, not a fixed resolution. Two tabular
-  digits fill each half; all scores and both sides share one scale so reaching 10 does not
-  cause a size jump. Exact ink bounds, not text layout boxes, determine the fit.
+- `ScoreLayout` derives geometry from the actual window. The standard layout reserves room
+  for two tabular digits, so reaching 10 keeps the same scale. A longer tie-break score or
+  wider label increases the space reserved for both sides. The fit uses exact ink bounds.
 - The digits are vector outlines from `app/src/main/res/font/score_digits.ttf`, the B612 Bold
   0–9 subset. Cutout rectangles intersecting digit rows push that side's margin inward;
   rounded corners move corner controls inward. Keep scores and controls clear of both.

@@ -81,4 +81,5 @@
     <string name="scoring_mode_imported">Se ha importado %1$s. Selecciónalo en Modo para empezar un partido.</string>
     <string name="scoring_mode_import_unreadable">No se pudo leer el archivo del modo.</string>
     <string name="scoring_mode_import_invalid">El archivo contiene reglas no válidas o un identificador reservado.</string>
+    <string name="match_super_tie_break">Superdesempate · Sets %1$d–%2$d</string>
 </resources>

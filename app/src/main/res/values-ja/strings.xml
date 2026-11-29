@@ -84,4 +84,5 @@
     <string name="scoring_mode_imported">%1$sをインポートしました。モードを選ぶと試合を開始できます。</string>
     <string name="scoring_mode_import_unreadable">モードファイルを読み込めませんでした。</string>
     <string name="scoring_mode_import_invalid">ルールが無効か、予約済みのモードIDが使われています。</string>
+    <string name="match_super_tie_break">スーパータイブレーク · セット %1$d–%2$d</string>
 </resources>
