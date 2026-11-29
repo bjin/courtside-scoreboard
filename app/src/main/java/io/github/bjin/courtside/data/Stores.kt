@@ -7,6 +7,7 @@ import android.content.Context
 import androidx.core.content.edit
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.ScoreStore
+import io.github.bjin.courtside.core.ScoringMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,13 +17,14 @@ import kotlinx.coroutines.flow.asStateFlow
  * and writes the file on a background thread, so a change never delays the next frame; Android
  * flushes pending writes when the activity stops or the service finishes a command.
  */
-class PrefsScoreStore(context: Context) : ScoreStore {
+class PrefsScoreStore(context: Context, private val badminton: ScoringMode) : ScoreStore {
     private val prefs = context.getSharedPreferences("score", Context.MODE_PRIVATE)
 
     override fun load(): ScoreState = ScoreState.decode(
         encodedHistory = prefs.getString(KEY_HISTORY, "").orEmpty(),
         swapped = prefs.getBoolean(KEY_SWAPPED, false),
-    ) ?: ScoreState.EMPTY
+        mode = badminton,
+    ) ?: ScoreState.empty(badminton)
 
     override fun save(state: ScoreState) {
         prefs.edit {

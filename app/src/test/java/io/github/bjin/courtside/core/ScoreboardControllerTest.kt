@@ -11,7 +11,7 @@ import org.junit.Test
 
 class ScoreboardControllerTest {
 
-    private class MemoryStore(var saved: ScoreState = ScoreState.EMPTY) : ScoreStore {
+    private class MemoryStore(var saved: ScoreState = emptyBadminton) : ScoreStore {
         var saves = 0
         override fun load() = saved
         override fun save(state: ScoreState) {
@@ -90,8 +90,8 @@ class ScoreboardControllerTest {
         assertEquals(3, controller.state.value.left) // armed only, nothing changed yet
 
         assertEquals(ActionKind.RESET, volume(201_500)?.kind)
-        assertEquals(ScoreState.EMPTY, controller.state.value)
-        assertEquals(ScoreState.EMPTY, store.saved)
+        assertEquals(emptyBadminton, controller.state.value)
+        assertEquals(emptyBadminton, store.saved)
         assertNull(controller.resetArmedUntil.value)
         assertEquals(ActionKind.NOTHING_TO_UNDO, remote(RemoteCommand.UNDO).kind)
     }
@@ -142,7 +142,7 @@ class ScoreboardControllerTest {
 
     @Test
     fun stateIsRestoredFromTheStoreOnStart() {
-        val persisted = ScoreState.decode("ABBA", swapped = false)!!
+        val persisted = ScoreState.decode("ABBA", swapped = false, mode = badmintonMode)!!
         val restored = ScoreboardController(MemoryStore(persisted), { now }, { 0L }, scheduler)
         assertEquals(2, restored.state.value.left)
         assertEquals(2, restored.state.value.right)
@@ -152,7 +152,7 @@ class ScoreboardControllerTest {
 
     @Test
     fun maxScoreIsReportedWithoutChangingOrPersisting() {
-        val full = ScoreState.decode("A".repeat(ScoreState.MAX_SCORE), swapped = false)!!
+        val full = ScoreState.decode("A".repeat(badmintonMode.maxPoints), swapped = false, mode = badmintonMode)!!
         val capped = ScoreboardController(MemoryStore(full), { now }, { 0L }, scheduler)
         assertEquals(ActionKind.MAX_SCORE, capped.onRemoteCommand(RemoteCommand.POINT_LEFT, input).kind)
         assertEquals(99, capped.state.value.left)

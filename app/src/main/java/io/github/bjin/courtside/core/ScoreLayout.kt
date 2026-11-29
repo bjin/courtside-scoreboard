@@ -81,7 +81,7 @@ data class ScoreboardGeometry(
 }
 
 object ScoreLayout {
-    /** Scores never exceed two digits ([ScoreState.MAX_SCORE] = 99). */
+    /** The standard numeric score shares one scale at one or two digits. */
     const val MAX_DIGITS = 2
 
     /**

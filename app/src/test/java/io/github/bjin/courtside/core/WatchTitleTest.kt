@@ -12,8 +12,8 @@ class WatchTitleTest {
 
     @Test
     fun theMarkSitsBesideTheSideThatServesNext() {
-        assertEquals("○ 0 : 0 ○", watchTitle(ScoreState.EMPTY, markServer = true))
-        val state = ScoreState.EMPTY.points(Side.LEFT, Side.RIGHT, Side.RIGHT)
+        assertEquals("○ 0 : 0 ○", watchTitle(emptyBadminton, markServer = true))
+        val state = emptyBadminton.points(Side.LEFT, Side.RIGHT, Side.RIGHT)
         assertEquals("○ 1 : 2 ●", watchTitle(state, markServer = true))
         assertEquals("● 1 : 0 ○", watchTitle(state.undo().undo(), markServer = true))
         // Teams change ends: the mark follows the team that won the last point.
@@ -22,6 +22,6 @@ class WatchTitleTest {
 
     @Test
     fun noMarkWhenTheServeHighlightIsOff() {
-        assertEquals("1 : 0", watchTitle(ScoreState.EMPTY.points(Side.LEFT), markServer = false))
+        assertEquals("1 : 0", watchTitle(emptyBadminton.points(Side.LEFT), markServer = false))
     }
 }

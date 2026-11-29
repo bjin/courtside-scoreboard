@@ -62,6 +62,8 @@ instrumented tests: uninstalling the app clears saved scores, history, and setti
 ```
 
 - `test` runs all JVM tests; `lintDebug` must remain free of errors.
+- English user-facing scoring scenarios live in `app/src/test/resources/features/` and run
+  with Cucumber as part of the JVM suite.
 - `connectedDebugAndroidTest` needs a connected device/emulator and drives the real
   `MediaSession` through `ScoreboardApp.sessionToken` and `MediaController`.
 - **Connected instrumentation uninstalls the app afterwards.** Do not use an installation whose
@@ -220,9 +222,9 @@ to signing secrets.
 
 ### State and input
 
-- `core/` is pure Kotlin. `ScoreState` stores point history by team (A/B) and replays scores
-  from that history, so history and score cannot disagree. Swap changes only the display
-  mapping; undo and serving-side highlighting follow the teams. Scores cap at 99.
+- `core/` is JVM-testable. `ScoreState` stores point history by team (A/B) and replays it
+  through the active scoring strategy. Swap changes only the display mapping. The bundled
+  `app/src/main/assets/modes/badminton.yaml` defines the badminton cap of 99 and the serving marker.
 - `ScoreboardController` owns all state on the main thread. Touch, session callbacks, and volume
   pass through it. It saves history and swap state to SharedPreferences on every change and
   exposes StateFlows plus the menu's remote-input log. State survives rotation, activity
@@ -396,3 +398,5 @@ compatibility into an unqualified claim that every watch, headset, or phone work
 First-party code and documentation use the [MIT License](LICENSE), with copyright holder
 **Bin Jin <bjin@protonmail.com>**. Preserve the B612 OFL notices and other third-party notices,
 including those in the Gradle wrapper; do not relabel them as first-party MIT material.
+The bundled YAML decoder uses SnakeYAML under the
+[Apache License 2.0](app/src/main/assets/licenses/SnakeYAML-Apache-2.0.txt).

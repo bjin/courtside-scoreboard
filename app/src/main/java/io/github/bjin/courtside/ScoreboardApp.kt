@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.SystemClock
 import io.github.bjin.courtside.core.Cancellable
 import io.github.bjin.courtside.core.DelayedRunner
+import io.github.bjin.courtside.core.ModeYaml
 import io.github.bjin.courtside.core.ScreenRegistry
 import io.github.bjin.courtside.core.ScoreboardController
 import io.github.bjin.courtside.data.PrefsScoreStore
@@ -36,8 +37,9 @@ class ScoreboardApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val mainHandler = Handler(Looper.getMainLooper())
+        val badminton = assets.open("modes/badminton.yaml").bufferedReader().use { ModeYaml.decode(it.readText()) }
         controller = ScoreboardController(
-            store = PrefsScoreStore(this),
+            store = PrefsScoreStore(this, badminton),
             uptimeMillis = SystemClock::uptimeMillis,
             wallTimeMillis = System::currentTimeMillis,
             delayed = DelayedRunner { delayMs, action ->

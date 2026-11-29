@@ -141,7 +141,7 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
     val scope = rememberCoroutineScope()
     val message = remember { TransientMessage() }
     val flashes = rememberSideFlashes(ui.feedback, palette)
-    val server = if (ui.highlightServer) ui.score.lastPointSide else null
+    val server = if (ui.highlightServer && ui.score.mode.showLastPointWinner) ui.score.lastPointSide else null
     val tapGuard = remember { TapGuard() }
     val resetHold = remember { Animatable(0f) }
 

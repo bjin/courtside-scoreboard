@@ -21,7 +21,7 @@ const val NO_SERVE_MARK = "○"
  */
 fun watchTitle(score: ScoreState, markServer: Boolean): String {
     val title = "${score.left} : ${score.right}"
-    if (!markServer) return title
+    if (!markServer || !score.mode.showLastPointWinner) return title
     val server = score.lastPointSide
     val left = if (server == Side.LEFT) SERVE_MARK else NO_SERVE_MARK
     val right = if (server == Side.RIGHT) SERVE_MARK else NO_SERVE_MARK

@@ -20,7 +20,7 @@ class ScoreStateTest {
 
     @Test
     fun undoReversesPointsInExactReverseOrder() {
-        val states = mutableListOf(ScoreState.EMPTY)
+        val states = mutableListOf(emptyBadminton)
         val sides = listOf(L, R, R, L, R, L, L, R, L, R)
         for (side in sides) states += states.last().point(side)
         assertEquals(5, states.last().left)
@@ -41,23 +41,23 @@ class ScoreStateTest {
         val random = Random(42)
         repeat(200) {
             val sides = List(random.nextInt(0, 120)) { if (random.nextBoolean()) L else R }
-            var state = sides.fold(ScoreState.EMPTY) { s, side -> s.point(side) }
+            var state = sides.fold(emptyBadminton) { s, side -> s.point(side) }
             assertEquals(sides.count { it == L }, state.left)
             assertEquals(sides.count { it == R }, state.right)
             repeat(sides.size) { state = state.undo() }
-            assertEquals(ScoreState.EMPTY, state)
+            assertEquals(emptyBadminton, state)
             assertEquals(0, state.left + state.right)
         }
     }
 
     @Test
     fun undoWithEmptyHistoryChangesNothing() {
-        assertSame(ScoreState.EMPTY, ScoreState.EMPTY.undo())
+        assertSame(emptyBadminton, emptyBadminton.undo())
     }
 
     @Test
     fun resetReturnsToZeroAndClearsHistory() {
-        val reset = ScoreState.EMPTY.points(L, L, R).swapSides().reset()
+        val reset = emptyBadminton.points(L, L, R).swapSides().reset()
         assertEquals(0, reset.left)
         assertEquals(0, reset.right)
         assertFalse(reset.canUndo)
@@ -67,18 +67,18 @@ class ScoreStateTest {
 
     @Test
     fun scoreIsCappedAtMaxPerSideWithoutRecordingHistory() {
-        val full = (1..ScoreState.MAX_SCORE).fold(ScoreState.EMPTY) { s, _ -> s.point(L) }
+        val full = (1..badmintonMode.maxPoints).fold(emptyBadminton) { s, _ -> s.point(L) }
         assertEquals(99, full.left)
         assertSame(full, full.point(L))
         val other = full.point(R)
         assertEquals(1, other.right)
-        assertEquals(ScoreState.MAX_SCORE + 1, other.history.size)
+        assertEquals(badmintonMode.maxPoints + 1, other.history.size)
     }
 
     @Test
     fun lastPointSideIsTheRallyWinnerAndFollowsUndo() {
-        assertNull(ScoreState.EMPTY.lastPointSide)
-        val state = ScoreState.EMPTY.points(L, R, R)
+        assertNull(emptyBadminton.lastPointSide)
+        val state = emptyBadminton.points(L, R, R)
         assertEquals(R, state.lastPointSide)
         assertEquals(L, state.undo().undo().lastPointSide)
         assertNull(state.undo().undo().undo().lastPointSide)
@@ -86,7 +86,7 @@ class ScoreStateTest {
 
     @Test
     fun swapMovesScoresAndKeepsPointsWithTheirTeam() {
-        val before = ScoreState.EMPTY.points(L, L, R) // A=2 on the left, B=1 on the right
+        val before = emptyBadminton.points(L, L, R) // A=2 on the left, B=1 on the right
         val swapped = before.swapSides()
         assertEquals(1, swapped.left)
         assertEquals(2, swapped.right)
@@ -104,8 +104,8 @@ class ScoreStateTest {
 
     @Test
     fun historyRoundTripsThroughPersistenceEncoding() {
-        val state = ScoreState.EMPTY.points(L, R, R, L, L).swapSides().point(R)
-        val restored = ScoreState.decode(state.encodeHistory(), state.swapped)
+        val state = emptyBadminton.points(L, R, R, L, L).swapSides().point(R)
+        val restored = ScoreState.decode(state.encodeHistory(), state.swapped, badmintonMode)
         assertEquals(state, restored)
         assertEquals(state.left, restored!!.left)
         assertEquals(state.right, restored.right)
@@ -116,9 +116,9 @@ class ScoreStateTest {
 
     @Test
     fun decodeRejectsCorruptHistory() {
-        assertNull(ScoreState.decode("AAX", swapped = false))
-        assertNull(ScoreState.decode("A".repeat(ScoreState.MAX_SCORE + 1), swapped = false))
-        assertEquals(ScoreState.EMPTY, ScoreState.decode("", swapped = false))
-        assertTrue(ScoreState.decode("B".repeat(ScoreState.MAX_SCORE), swapped = true)!!.left == 99)
+        assertNull(ScoreState.decode("AAX", swapped = false, mode = badmintonMode))
+        assertNull(ScoreState.decode("A".repeat(badmintonMode.maxPoints + 1), swapped = false, mode = badmintonMode))
+        assertEquals(emptyBadminton, ScoreState.decode("", swapped = false, mode = badmintonMode))
+        assertTrue(ScoreState.decode("B".repeat(badmintonMode.maxPoints), swapped = true, mode = badmintonMode)!!.left == 99)
     }
 }
