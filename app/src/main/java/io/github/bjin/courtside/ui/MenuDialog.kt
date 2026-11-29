@@ -65,6 +65,8 @@ fun MenuDialog(
     currentMode: ScoringMode,
     modes: List<ScoringMode>,
     onModeSelected: (ScoringMode) -> Unit,
+    onImportMode: () -> Unit,
+    importStatus: String?,
     onLanguageSelected: (AppLanguage) -> Unit,
     remoteLog: List<RemoteLogEntry>,
     onUpdate: ((Settings) -> Settings) -> Unit,
@@ -103,6 +105,10 @@ fun MenuDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                             ScoringModePicker(currentMode, modes, onModeSelected)
+                            TextButton(onClick = onImportMode) {
+                                Text(stringResource(R.string.scoring_mode_import))
+                            }
+                            importStatus?.let { Note(it) }
                             SectionTitle(stringResource(R.string.menu_section_display))
                             Toggle(R.string.setting_keep_screen_on, settings.keepScreenOn) { v -> onUpdate { it.copy(keepScreenOn = v) } }
                             Toggle(R.string.setting_max_brightness, settings.maxBrightness) { v -> onUpdate { it.copy(maxBrightness = v) } }
@@ -272,8 +278,8 @@ private fun LogLine(entry: RemoteLogEntry) {
 }
 
 @Composable
-private fun outcomeText(feedback: Feedback): String = stringResource(
-    when (feedback.kind) {
+private fun outcomeText(feedback: Feedback): String {
+    val id = when (feedback.kind) {
         ActionKind.POINT -> if (Side.LEFT in feedback.sides) R.string.status_point_left else R.string.status_point_right
         ActionKind.UNDO -> R.string.status_undo
         ActionKind.RESET -> R.string.status_reset
@@ -282,5 +288,7 @@ private fun outcomeText(feedback: Feedback): String = stringResource(
         ActionKind.NOTHING_TO_UNDO -> R.string.status_nothing_to_undo
         ActionKind.MAX_SCORE -> R.string.status_max
         ActionKind.MATCH_FINISHED -> R.string.status_match_finished
-    },
-)
+    }
+    val limit = feedback.scoreLimit
+    return if (limit == null) stringResource(id) else stringResource(id, limit)
+}

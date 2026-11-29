@@ -10,10 +10,12 @@ import io.github.bjin.courtside.core.ModeYaml
 import io.github.bjin.courtside.core.Cancellable
 import io.github.bjin.courtside.core.DelayedRunner
 import io.github.bjin.courtside.core.MediaTitleLabels
+import io.github.bjin.courtside.core.ModeCatalog
 import io.github.bjin.courtside.core.ScoreSnapshot
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.ScoreStore
 import io.github.bjin.courtside.core.ScoreboardController
+import io.github.bjin.courtside.core.ScoringMode
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.TieBreak
 import io.github.bjin.courtside.core.badmintonMode
@@ -22,10 +24,14 @@ import io.github.bjin.courtside.core.bundledModeYaml
 import io.github.bjin.courtside.core.watchTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 
 class ScoringSteps {
     private lateinit var state: ScoreState
     private lateinit var snapshot: ScoreSnapshot
+    private val bundled = listOf(badmintonMode, ModeYaml.decode(bundledModeYaml("padel")))
+    private var catalog = ModeCatalog(bundled)
+    private var importRejected = false
 
     @Given("a badminton mode capped at {int} points with its serve indicator disabled")
     fun customBadminton(cap: Int) {
@@ -41,7 +47,12 @@ class ScoringSteps {
     }
 
     @When("the player confirms a switch to the bundled {string} mode")
-    fun confirmMode(id: String) {
+    fun confirmMode(id: String) = confirm(bundled.single { it.id == id })
+
+    @When("the player confirms a switch to the imported {string} mode")
+    fun confirmImportedMode(id: String) = confirm(catalog.modes.single { it.id == id })
+
+    private fun confirm(mode: ScoringMode) {
         val controller = ScoreboardController(
             store = object : ScoreStore {
                 override fun load() = this@ScoringSteps.state
@@ -53,7 +64,39 @@ class ScoringSteps {
             wallTimeMillis = { 0L },
             delayed = DelayedRunner { _, _ -> Cancellable {} },
         )
-        controller.selectMode(ModeYaml.decode(bundledModeYaml(id)))
+        controller.selectMode(mode)
+    }
+
+    @When("the player imports a mode with ID {string} and a cap of {int} points")
+    fun importWithCap(id: String, cap: Int) {
+        importRules(badmintonYaml.replace("id: badminton", "id: $id").replace("max_points: 99", "max_points: $cap"))
+    }
+
+    @When("the player imports these rules:")
+    fun importRules(source: String) {
+        try {
+            catalog = catalog.including(ModeYaml.decode(source.reader()))
+            importRejected = false
+        } catch (_: IllegalArgumentException) {
+            importRejected = true
+        }
+    }
+
+    @When("the mode catalog is reopened")
+    fun restoreCatalog() {
+        val imports = catalog.modes.filterNot { it in bundled }.associate { it.id to it.sourceYaml }
+        catalog = ModeCatalog(bundled).restored(imports)
+    }
+
+    @Then("the mode catalog lists {string}")
+    fun hasMode(id: String) {
+        assertTrue(catalog.modes.any { it.id == id })
+    }
+
+    @Then("the mode import is rejected and the catalog still contains only built-in modes")
+    fun refusedImport() {
+        assertTrue(importRejected)
+        assertEquals(bundled, catalog.modes)
     }
 
     @When("the scoreboard is reset")

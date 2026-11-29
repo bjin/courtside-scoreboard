@@ -12,7 +12,7 @@
     <string name="status_reset_armed">Nochmals Lautstärke = NULLEN</string>
     <string name="status_reset_cancelled">Zurücksetzen abgebrochen</string>
     <string name="status_nothing_to_undo">Nichts rückgängig zu machen</string>
-    <string name="status_max">Max. 99</string>
+    <string name="status_max">Max. %1$d</string>
     <string name="channel_name">Anzeigetafel</string>
     <string name="notification_text">Courtside läuft · Steuerung per Uhr aktiv</string>
     <string name="action_swap">TAUSCHEN</string>
@@ -26,7 +26,7 @@
     <string name="msg_reset">Auf 0 : 0 zurückgesetzt</string>
     <string name="msg_swapped">Seiten gewechselt</string>
     <string name="msg_nothing_to_undo">Nichts rückgängig zu machen</string>
-    <string name="msg_max_score">99 ist der Höchststand</string>
+    <string name="msg_max_score">%1$d ist der Höchststand</string>
     <string name="hint_hold_reset">NULLEN gedrückt halten, bis der Bildschirm gefüllt ist</string>
     <string name="hint_back_again">Nochmals Zurück drücken, um die Anzeigetafel zu verlassen</string>
     <string name="cd_left_score">Punktestand links: %1$s. Tippen, um einen Punkt hinzuzufügen.</string>
@@ -77,4 +77,8 @@
     <string name="media_games_prefix">G</string>
     <string name="media_sets_prefix">S</string>
     <string name="media_match_finished">Ende</string>
+    <string name="scoring_mode_import">Modus importieren</string>
+    <string name="scoring_mode_imported">%1$s importiert. Unter Modus auswählen, um ein Spiel zu starten.</string>
+    <string name="scoring_mode_import_unreadable">Die Modusdatei konnte nicht gelesen werden.</string>
+    <string name="scoring_mode_import_invalid">Die Datei enthält ungültige Regeln oder eine reservierte Modus-ID.</string>
 </resources>

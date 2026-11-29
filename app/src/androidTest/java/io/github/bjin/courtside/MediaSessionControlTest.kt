@@ -41,7 +41,7 @@ class MediaSessionControlTest {
     fun connect() {
         instrumentation.runOnMainSync {
             app.settings.update { it.copy(volumeReset = true, highlightServer = true) }
-            app.controller.selectMode(app.modes.first())
+            app.controller.selectMode(app.bundledModes.first())
             app.controller.reset(InputSource.TOUCH)
         }
         val token = waitFor("session token") { app.sessionToken.value }
@@ -71,7 +71,7 @@ class MediaSessionControlTest {
         val sets = context.getString(R.string.media_sets_prefix)
         val details = " · ${games}0–0 · ${sets}0–0"
         instrumentation.runOnMainSync {
-            app.controller.selectMode(app.modes.single { it.id == "padel" })
+            app.controller.selectMode(app.bundledModes.single { it.id == "padel" })
         }
         awaitTitle("0–0$details")
         val transport = controller.transportControls

@@ -85,6 +85,16 @@ Touch and media controls work in both modes. A padel media title such as `40–3
 puts the current points first, followed by games and sets. **UNDO** can reopen a completed game,
 set, or match. Use **SWAP** when the players change ends.
 
+### Import a scoring mode
+
+Open **Menu → Import a mode**, choose a YAML rule file, then select the imported mode under
+**Mode**. Courtside keeps a private copy, which works offline after the original file is moved
+or deleted. Importing an updated file with the same custom ID updates the catalog. The current
+match keeps its original rules until you confirm a new match.
+
+The [badminton](app/src/main/assets/modes/badminton.yaml) and [padel](app/src/main/assets/modes/padel.yaml)
+files show the supported structure. Give a custom mode its own ID and display name.
+
 ## Install
 
 Requires **Android 8.0 or newer**. Visit [Releases](https://github.com/bjin/courtside-scoreboard/releases)

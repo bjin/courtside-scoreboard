@@ -268,8 +268,8 @@ class ScoreboardService : Service() {
         ),
     )
 
-    private fun statusLine(feedback: Feedback?, armed: Boolean): String = textContext.getString(
-        when {
+    private fun statusLine(feedback: Feedback?, armed: Boolean): String {
+        val id = when {
             armed -> R.string.status_reset_armed
             feedback == null -> R.string.status_idle
             else -> when (feedback.kind) {
@@ -282,8 +282,10 @@ class ScoreboardService : Service() {
                 ActionKind.MAX_SCORE -> R.string.status_max
                 ActionKind.MATCH_FINISHED -> R.string.status_match_finished
             }
-        },
-    )
+        }
+        val limit = feedback?.scoreLimit
+        return if (id == R.string.status_max && limit != null) textContext.getString(id, limit) else textContext.getString(id)
+    }
 
     // The type constant is inlined; ServiceCompat ignores it below API 29.
     @SuppressLint("InlinedApi")

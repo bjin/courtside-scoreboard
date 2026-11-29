@@ -399,7 +399,9 @@ private fun feedbackMessage(feedback: Feedback): String? {
         ActionKind.MATCH_FINISHED -> R.string.status_match_finished
         ActionKind.RESET_ARMED -> null
     }
-    return id?.let { stringResource(it) }
+    if (id == null) return null
+    val limit = feedback.scoreLimit
+    return if (limit == null) stringResource(id) else stringResource(id, limit)
 }
 
 /**

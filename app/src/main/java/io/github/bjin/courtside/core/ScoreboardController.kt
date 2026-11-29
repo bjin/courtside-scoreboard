@@ -45,6 +45,7 @@ data class Feedback(
     /** Display sides whose score changed (or would have, for [ActionKind.MAX_SCORE]). */
     val sides: Set<Side>,
     val source: InputSource,
+    val scoreLimit: Int? = null,
 )
 
 /** What arrived from a media controller, for the on-device diagnostics list. */
@@ -98,7 +99,7 @@ class ScoreboardController(
             return if (before.matchWinner != null) {
                 emit(ActionKind.MATCH_FINISHED, emptySet(), source)
             } else {
-                emit(ActionKind.MAX_SCORE, setOf(side), source)
+                emit(ActionKind.MAX_SCORE, setOf(side), source, scoreLimit = before.mode.game.maxPoints)
             }
         }
         commit(after)
@@ -193,8 +194,8 @@ class ScoreboardController(
         store.save(newState)
     }
 
-    private fun emit(kind: ActionKind, sides: Set<Side>, source: InputSource): Feedback =
-        Feedback(++serial, kind, sides, source).also { _feedback.value = it }
+    private fun emit(kind: ActionKind, sides: Set<Side>, source: InputSource, scoreLimit: Int? = null): Feedback =
+        Feedback(++serial, kind, sides, source, scoreLimit).also { _feedback.value = it }
 
     private fun log(input: RemoteInput, outcome: Feedback?) {
         val entry = RemoteLogEntry(wallTimeMillis(), input.description, input.caller, outcome)

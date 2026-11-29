@@ -15,7 +15,7 @@
     <string name="status_reset_armed">Volume again = RESET</string>
     <string name="status_reset_cancelled">Reset cancelled</string>
     <string name="status_nothing_to_undo">Nothing to undo</string>
-    <string name="status_max">Max 99</string>
+    <string name="status_max">Max %1$d</string>
 
     <string name="channel_name">Scoreboard</string>
     <string name="notification_text">Courtside running · watch control active</string>
@@ -32,7 +32,7 @@
     <string name="msg_reset">Reset to 0 : 0</string>
     <string name="msg_swapped">Sides swapped</string>
     <string name="msg_nothing_to_undo">Nothing to undo</string>
-    <string name="msg_max_score">99 is the maximum</string>
+    <string name="msg_max_score">%1$d is the maximum</string>
     <string name="hint_hold_reset">Hold RESET until the screen fills up</string>
     <string name="hint_back_again">Back again to leave the scoreboard</string>
     <string name="cd_left_score">Left score %1$s. Tap to add a point.</string>
@@ -86,4 +86,8 @@
     <string name="media_games_prefix">G</string>
     <string name="media_sets_prefix">S</string>
     <string name="media_match_finished">Final</string>
+    <string name="scoring_mode_import">Import a mode</string>
+    <string name="scoring_mode_imported">Imported %1$s. Select it under Mode to start a match.</string>
+    <string name="scoring_mode_import_unreadable">Could not read the mode file.</string>
+    <string name="scoring_mode_import_invalid">This file has invalid rules or uses a reserved mode ID.</string>
 </resources>

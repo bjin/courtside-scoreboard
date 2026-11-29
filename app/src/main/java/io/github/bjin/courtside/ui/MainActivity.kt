@@ -4,6 +4,7 @@
 package io.github.bjin.courtside.ui
 
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -12,6 +13,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
@@ -30,15 +32,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.bjin.courtside.R
 import io.github.bjin.courtside.core.InputSource
+import io.github.bjin.courtside.core.ModeYaml
 import io.github.bjin.courtside.core.RemoteInput
 import io.github.bjin.courtside.data.Settings
 import io.github.bjin.courtside.data.LanguageStore
 import io.github.bjin.courtside.media.ScoreboardService
 import io.github.bjin.courtside.scoreboardApp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.InputStreamReader
 import android.graphics.Color as AndroidColor
 
 class MainActivity : ComponentActivity() {
@@ -47,6 +54,10 @@ class MainActivity : ComponentActivity() {
     private var hintJob: Job? = null
     private var backPressedAt = 0L
     private var menuOpen by mutableStateOf(false)
+    private var importStatus by mutableStateOf<String?>(null)
+    private val modeFilePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importScoringMode(uri)
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LanguageStore.localizedContext(newBase))
@@ -102,15 +113,22 @@ class MainActivity : ComponentActivity() {
                     if (menuOpen) {
                         val log by controller.remoteLog.collectAsStateWithLifecycle()
                         val language by app.languages.language.collectAsStateWithLifecycle()
+                        val modes by app.modeStore.modes.collectAsStateWithLifecycle()
                         MenuDialog(
                             settings = settings,
                             language = language,
                             currentMode = score.mode,
-                            modes = app.modes,
+                            modes = modes,
                             onModeSelected = {
                                 controller.selectMode(it)
                                 menuOpen = false
                             },
+                            onImportMode = {
+                                importStatus = null
+                                // Document providers use different MIME types for YAML.
+                                modeFilePicker.launch(arrayOf("*/*"))
+                            },
+                            importStatus = importStatus,
                             onLanguageSelected = {
                                 app.languages.select(it)
                                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) recreate()
@@ -130,6 +148,25 @@ class MainActivity : ComponentActivity() {
         }
 
         lifecycleScope.launch { settingsStore.settings.collect(::applyWindowSettings) }
+    }
+
+    private fun importScoringMode(uri: Uri) {
+        lifecycleScope.launch {
+            importStatus = try {
+                val mode = withContext(Dispatchers.IO) {
+                    val input = contentResolver.openInputStream(uri) ?: throw IOException("No document stream")
+                    InputStreamReader(input, Charsets.UTF_8.newDecoder()).use(ModeYaml::decode)
+                }
+                scoreboardApp.modeStore.importMode(mode)
+                getString(R.string.scoring_mode_imported, mode.name)
+            } catch (_: IOException) {
+                getString(R.string.scoring_mode_import_unreadable)
+            } catch (_: SecurityException) {
+                getString(R.string.scoring_mode_import_unreadable)
+            } catch (_: IllegalArgumentException) {
+                getString(R.string.scoring_mode_import_invalid)
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

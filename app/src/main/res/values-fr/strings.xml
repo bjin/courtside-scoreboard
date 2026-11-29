@@ -12,7 +12,7 @@
     <string name="status_reset_armed">Volume à nouveau = RAZ</string>
     <string name="status_reset_cancelled">Remise à zéro annulée</string>
     <string name="status_nothing_to_undo">Rien à annuler</string>
-    <string name="status_max">Max. 99</string>
+    <string name="status_max">Max. %1$d</string>
     <string name="channel_name">Tableau de score</string>
     <string name="notification_text">Courtside en cours · commande par montre active</string>
     <string name="action_swap">INVERSER</string>
@@ -26,7 +26,7 @@
     <string name="msg_reset">Score remis à 0 : 0</string>
     <string name="msg_swapped">Côtés inversés</string>
     <string name="msg_nothing_to_undo">Rien à annuler</string>
-    <string name="msg_max_score">99 est le maximum</string>
+    <string name="msg_max_score">%1$d est le maximum</string>
     <string name="hint_hold_reset">Maintenez RAZ jusqu\'à ce que l\'écran se remplisse</string>
     <string name="hint_back_again">Appuyez à nouveau sur Retour pour quitter le tableau de score</string>
     <string name="cd_left_score">Score à gauche : %1$s. Touchez pour ajouter un point.</string>
@@ -77,4 +77,8 @@
     <string name="media_games_prefix">J</string>
     <string name="media_sets_prefix">S</string>
     <string name="media_match_finished">Fin</string>
+    <string name="scoring_mode_import">Importer un mode</string>
+    <string name="scoring_mode_imported">%1$s importé. Sélectionnez ce mode pour démarrer une partie.</string>
+    <string name="scoring_mode_import_unreadable">Impossible de lire le fichier de mode.</string>
+    <string name="scoring_mode_import_invalid">Les règles sont invalides ou le fichier utilise un identifiant réservé.</string>
 </resources>

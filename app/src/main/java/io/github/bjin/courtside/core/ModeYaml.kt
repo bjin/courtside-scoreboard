@@ -9,16 +9,30 @@ import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
 import org.yaml.snakeyaml.error.YAMLException
 import org.yaml.snakeyaml.representer.Representer
+import java.io.Reader
 
 object ModeYaml {
+    private const val MAX_SOURCE_CHARS = 16_384
     private val idPattern = Regex("[a-z0-9][a-z0-9-]{0,39}")
 
+    fun decode(reader: Reader): ScoringMode {
+        val buffer = CharArray(MAX_SOURCE_CHARS + 1)
+        var count = 0
+        while (count < buffer.size) {
+            val read = reader.read(buffer, count, buffer.size - count)
+            if (read == -1) break
+            count += read
+        }
+        return decode(String(buffer, 0, count))
+    }
+
     fun decode(source: String): ScoringMode {
+        require(source.length <= MAX_SOURCE_CHARS) { "Mode YAML is too large" }
         val loader = LoaderOptions().apply {
             isAllowDuplicateKeys = false
             maxAliasesForCollections = 0
             nestingDepthLimit = 12
-            codePointLimit = 16_384
+            codePointLimit = MAX_SOURCE_CHARS
         }
         val dumper = DumperOptions()
         val yaml = Yaml(SafeConstructor(loader), Representer(dumper), dumper, loader)
@@ -32,7 +46,9 @@ object ModeYaml {
         val id = root["id"] as? String
         require(id != null && idPattern.matches(id)) { "Invalid mode id" }
         val name = root["name"] as? String
-        require(name != null && name.isNotBlank() && name.length <= 80) { "Invalid mode name" }
+        require(name != null && name.isNotBlank() && name.length <= 80 && name.none { it.isISOControl() }) {
+            "Invalid mode name"
+        }
         val scoring = root["scoring"].fields("scoring", "game", "set", "match")
         val game = gameRules(scoring["game"])
         val set = scoring["set"]?.let(::setRules)
@@ -45,7 +61,7 @@ object ModeYaml {
         val display = root["display"].fields("display", "media_title", "serve_indicator")
         val titleFields = mediaTitle(display["media_title"], tracksSets = set != null)
         val indicator = display["serve_indicator"]
-        require(indicator == null || indicator == "last_point_winner") { "Invalid serve_indicator" }
+        require(indicator == null || (set == null && indicator == "last_point_winner")) { "Invalid serve_indicator" }
         return ScoringMode(id, name, game, set, match, titleFields, indicator != null, source)
     }
 
