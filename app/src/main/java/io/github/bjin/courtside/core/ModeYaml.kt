@@ -7,6 +7,7 @@ import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
+import org.yaml.snakeyaml.error.YAMLException
 import org.yaml.snakeyaml.representer.Representer
 
 object ModeYaml {
@@ -21,7 +22,12 @@ object ModeYaml {
         }
         val dumper = DumperOptions()
         val yaml = Yaml(SafeConstructor(loader), Representer(dumper), dumper, loader)
-        val root = yaml.load<Any?>(source).fields("mode", "schema_version", "id", "name", "scoring", "display")
+        val document = try {
+            yaml.load<Any?>(source)
+        } catch (badYaml: YAMLException) {
+            throw IllegalArgumentException("Invalid mode YAML", badYaml)
+        }
+        val root = document.fields("mode", "schema_version", "id", "name", "scoring", "display")
         require(root["schema_version"] == 1) { "Unsupported schema_version" }
         val id = root["id"] as? String
         require(id != null && idPattern.matches(id)) { "Invalid mode id" }
@@ -35,7 +41,7 @@ object ModeYaml {
         require(display["media_title"] == listOf("points")) { "Invalid media_title" }
         val indicator = display["serve_indicator"]
         require(indicator == null || indicator == "last_point_winner") { "Invalid serve_indicator" }
-        return ScoringMode(id, name, cap, indicator != null)
+        return ScoringMode(id, name, cap, indicator != null, source)
     }
 
     private fun Any?.fields(label: String, vararg names: String): Map<*, *> {

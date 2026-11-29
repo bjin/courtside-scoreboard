@@ -9,6 +9,7 @@ data class ScoringMode internal constructor(
     val name: String,
     val maxPoints: Int,
     val showLastPointWinner: Boolean,
+    internal val sourceYaml: String,
 ) {
     internal val strategy: ScoringStrategy = RuleBasedScoring(this)
 }

@@ -226,9 +226,9 @@ to signing secrets.
   through the active scoring strategy. Swap changes only the display mapping. The bundled
   `app/src/main/assets/modes/badminton.yaml` defines the badminton cap of 99 and the serving marker.
 - `ScoreboardController` owns all state on the main thread. Touch, session callbacks, and volume
-  pass through it. It saves history and swap state to SharedPreferences on every change and
-  exposes StateFlows plus the menu's remote-input log. State survives rotation, activity
-  recreation, and process restarts.
+  pass through it. It saves history, swap state, and a copy of the active mode YAML to
+  SharedPreferences on every change and exposes StateFlows plus the menu's remote-input log.
+  Older saves without mode YAML use the bundled badminton definition.
 - `TapGuard` accepts one finger, no movement beyond touch slop, and a duration of at most 0.8 s.
   A scoring touch cannot begin on a message, inside a control's 1.5× exclusion zone, or within
   24 dp of the rounded display edge. System-bar swipes and near-miss controls must not score.
