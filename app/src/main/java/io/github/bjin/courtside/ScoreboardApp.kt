@@ -33,13 +33,17 @@ class ScoreboardApp : Application() {
 
     /** Open scoreboard screens; decides when the session service may stop. Main thread only. */
     val screens = ScreenRegistry()
+    val modes by lazy {
+        listOf("badminton", "padel").map { id ->
+            assets.open("modes/$id.yaml").bufferedReader().use { ModeYaml.decode(it.readText()) }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         val mainHandler = Handler(Looper.getMainLooper())
-        val badminton = assets.open("modes/badminton.yaml").bufferedReader().use { ModeYaml.decode(it.readText()) }
         controller = ScoreboardController(
-            store = PrefsScoreStore(this, badminton),
+            store = PrefsScoreStore(this, modes.first()),
             uptimeMillis = SystemClock::uptimeMillis,
             wallTimeMillis = System::currentTimeMillis,
             delayed = DelayedRunner { delayMs, action ->

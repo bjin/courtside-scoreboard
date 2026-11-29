@@ -31,8 +31,8 @@
     <string name="msg_max_score">上限は99です</string>
     <string name="hint_hold_reset">画面がいっぱいになるまで「リセット」を長押し</string>
     <string name="hint_back_again">もう一度戻る操作でスコアボードを終了</string>
-    <string name="cd_left_score">左のスコア %1$d。タップすると1点追加します。</string>
-    <string name="cd_right_score">右のスコア %1$d。タップすると1点追加します。</string>
+    <string name="cd_left_score">左のスコア %1$s。タップすると1点追加します。</string>
+    <string name="cd_right_score">右のスコア %1$s。タップすると1点追加します。</string>
     <string name="cd_serving">直前のポイントを取り、次にサーブします</string>
     <string name="cd_toggle_theme">背景を明るい色と暗い色で切り替えます</string>
     <string name="cd_menu">メニュー</string>
@@ -67,4 +67,14 @@
     <string name="about_privacy">ネットワークアクセス、アカウント、広告、利用状況の分析はありません。</string>
     <string name="about_mit_summary">MIT：使用・改変・再配布・販売は自由です。著作権と許諾の表示を保持してください。無保証です。</string>
     <string name="status_match_finished">試合終了</string>
+    <string name="scoring_mode_current">モード：%1$s</string>
+    <string name="scoring_mode_change_title">得点モードを変更しますか？</string>
+    <string name="scoring_mode_change_body">%1$sの試合を始めますか？現在のスコアと履歴は消去されます。</string>
+    <string name="scoring_mode_start">新しい試合を開始</string>
+    <string name="cd_left_final">左の最終結果：%1$dセット。</string>
+    <string name="cd_right_final">右の最終結果：%1$dセット。</string>
+    <string name="cd_game_set_score">%1$dゲーム、%2$dセット。</string>
+    <string name="match_games_sets">ゲーム %1$d–%2$d · セット %3$d–%4$d</string>
+    <string name="match_tie_break">タイブレーク</string>
+    <string name="match_final_sets">試合終了 · セット数</string>
 </resources>

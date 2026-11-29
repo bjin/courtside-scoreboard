@@ -121,6 +121,7 @@ object ScoreLayout {
         centerGap: Float = width * CENTER_GAP_FRACTION,
         edgeMargin: Float = width * EDGE_MARGIN_FRACTION,
         cutoutClearance: Float = width * CUTOUT_CLEARANCE_FRACTION,
+        scoreWidth: Float = metrics.blockWidth(MAX_DIGITS),
     ): ScoreboardGeometry {
         val top = max(safe.top, topBand)
         val bottom = height - max(safe.bottom, bottomBand)
@@ -139,10 +140,10 @@ object ScoreLayout {
         val dividerX = (left + right) / 2f
         val leftBox = Box(left, top, dividerX - centerGap / 2f, bottom)
         val rightBox = Box(dividerX + centerGap / 2f, top, right, bottom)
-        val scale = max(0f, min(fitScale(metrics, leftBox), fitScale(metrics, rightBox)))
+        val scale = max(0f, min(fitScale(metrics, leftBox, scoreWidth), fitScale(metrics, rightBox, scoreWidth)))
         return ScoreboardGeometry(width, height, leftBox, rightBox, scale, dividerX, metrics)
     }
 
-    private fun fitScale(metrics: DigitMetrics, box: Box): Float =
-        min(box.width / metrics.blockWidth(MAX_DIGITS), box.height / metrics.inkHeight)
+    private fun fitScale(metrics: DigitMetrics, box: Box, scoreWidth: Float): Float =
+        min(box.width / scoreWidth, box.height / metrics.inkHeight)
 }

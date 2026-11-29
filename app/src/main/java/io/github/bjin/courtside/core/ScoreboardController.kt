@@ -120,6 +120,14 @@ class ScoreboardController(
         return emit(ActionKind.RESET, BOTH_SIDES, source)
     }
 
+    /** Called after the player confirms the new mode in the menu. */
+    fun selectMode(mode: ScoringMode) {
+        if (_state.value.mode == mode) return
+        cancelPendingReset()
+        _feedback.value = null
+        commit(ScoreState.empty(mode))
+    }
+
     fun swapSides(source: InputSource): Feedback {
         cancelPendingReset()
         commit(_state.value.swapSides())

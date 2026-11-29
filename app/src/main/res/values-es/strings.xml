@@ -29,8 +29,8 @@
     <string name="msg_max_score">99 es el máximo</string>
     <string name="hint_hold_reset">Mantén pulsado REINICIAR hasta que se llene la pantalla</string>
     <string name="hint_back_again">Pulsa Atrás otra vez para salir del marcador</string>
-    <string name="cd_left_score">Puntuación izquierda: %1$d. Toca para añadir un punto.</string>
-    <string name="cd_right_score">Puntuación derecha: %1$d. Toca para añadir un punto.</string>
+    <string name="cd_left_score">Puntuación izquierda: %1$s. Toca para añadir un punto.</string>
+    <string name="cd_right_score">Puntuación derecha: %1$s. Toca para añadir un punto.</string>
     <string name="cd_serving">Ganó el último punto y tiene el siguiente saque</string>
     <string name="cd_toggle_theme">Cambiar entre fondo claro y oscuro</string>
     <string name="cd_menu">Menú</string>
@@ -64,4 +64,14 @@
     <string name="about_privacy">Sin acceso a la red, cuentas, anuncios ni análisis de uso.</string>
     <string name="about_mit_summary">MIT: uso, modificación, distribución y venta libres; conserva los avisos de copyright y licencia; sin garantía.</string>
     <string name="status_match_finished">Partido terminado</string>
+    <string name="scoring_mode_current">Modo: %1$s</string>
+    <string name="scoring_mode_change_title">¿Cambiar el modo de puntuación?</string>
+    <string name="scoring_mode_change_body">¿Empezar un partido en modo %1$s? Se borrarán el marcador y su historial.</string>
+    <string name="scoring_mode_start">Empezar partido</string>
+    <string name="cd_left_final">Resultado final a la izquierda: %1$d sets.</string>
+    <string name="cd_right_final">Resultado final a la derecha: %1$d sets.</string>
+    <string name="cd_game_set_score">%1$d juegos, %2$d sets.</string>
+    <string name="match_games_sets">Juegos %1$d–%2$d · Sets %3$d–%4$d</string>
+    <string name="match_tie_break">Desempate</string>
+    <string name="match_final_sets">Partido terminado · Resultado en sets</string>
 </resources>

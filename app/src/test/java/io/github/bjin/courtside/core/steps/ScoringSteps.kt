@@ -7,8 +7,12 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.bjin.courtside.core.ModeYaml
+import io.github.bjin.courtside.core.Cancellable
+import io.github.bjin.courtside.core.DelayedRunner
 import io.github.bjin.courtside.core.ScoreSnapshot
 import io.github.bjin.courtside.core.ScoreState
+import io.github.bjin.courtside.core.ScoreStore
+import io.github.bjin.courtside.core.ScoreboardController
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.TieBreak
 import io.github.bjin.courtside.core.badmintonMode
@@ -33,6 +37,32 @@ class ScoringSteps {
     @Given("the bundled {string} mode")
     fun bundledMode(id: String) {
         state = ScoreState.empty(ModeYaml.decode(bundledModeYaml(id)))
+    }
+
+    @When("the player confirms a switch to the bundled {string} mode")
+    fun confirmMode(id: String) {
+        val controller = ScoreboardController(
+            store = object : ScoreStore {
+                override fun load() = this@ScoringSteps.state
+                override fun save(state: ScoreState) {
+                    this@ScoringSteps.state = state
+                }
+            },
+            uptimeMillis = { 0L },
+            wallTimeMillis = { 0L },
+            delayed = DelayedRunner { _, _ -> Cancellable {} },
+        )
+        controller.selectMode(ModeYaml.decode(bundledModeYaml(id)))
+    }
+
+    @When("the scoreboard is reset")
+    fun reset() {
+        state = state.reset()
+    }
+
+    @Then("the active mode is {string}")
+    fun activeMode(id: String) {
+        assertEquals(id, state.mode.id)
     }
 
     @When("the left team wins {int} rally/rallies")

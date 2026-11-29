@@ -17,6 +17,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -83,25 +84,33 @@ class MainActivity : ComponentActivity() {
             // Left/right are physical sides of the phone, never mirrored for RTL languages.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 MaterialTheme(typography = CourtsideTypography) {
-                    ScoreboardScreen(
-                        ui = ScoreboardUi(
-                            score = score,
-                            feedback = feedback,
-                            resetArmedUntil = armedUntil,
-                            darkTheme = settings.darkTheme,
-                            haptics = settings.haptics,
-                            highlightServer = settings.highlightServer,
-                            hint = hintText,
-                        ),
-                        glyphs = glyphs,
-                        actions = actions,
-                    )
+                    key(score.mode) {
+                        ScoreboardScreen(
+                            ui = ScoreboardUi(
+                                score = score,
+                                feedback = feedback,
+                                resetArmedUntil = armedUntil,
+                                darkTheme = settings.darkTheme,
+                                haptics = settings.haptics,
+                                highlightServer = settings.highlightServer,
+                                hint = hintText,
+                            ),
+                            glyphs = glyphs,
+                            actions = actions,
+                        )
+                    }
                     if (menuOpen) {
                         val log by controller.remoteLog.collectAsStateWithLifecycle()
                         val language by app.languages.language.collectAsStateWithLifecycle()
                         MenuDialog(
                             settings = settings,
                             language = language,
+                            currentMode = score.mode,
+                            modes = app.modes,
+                            onModeSelected = {
+                                controller.selectMode(it)
+                                menuOpen = false
+                            },
                             onLanguageSelected = {
                                 app.languages.select(it)
                                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) recreate()
