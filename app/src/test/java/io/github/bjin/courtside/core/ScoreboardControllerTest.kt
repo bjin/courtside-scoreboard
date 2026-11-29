@@ -152,7 +152,7 @@ class ScoreboardControllerTest {
 
     @Test
     fun maxScoreIsReportedWithoutChangingOrPersisting() {
-        val full = ScoreState.decode("A".repeat(badmintonMode.maxPoints), swapped = false, mode = badmintonMode)!!
+        val full = ScoreState.decode("A".repeat(badmintonCap), swapped = false, mode = badmintonMode)!!
         val capped = ScoreboardController(MemoryStore(full), { now }, { 0L }, scheduler)
         assertEquals(ActionKind.MAX_SCORE, capped.onRemoteCommand(RemoteCommand.POINT_LEFT, input).kind)
         assertEquals(99, capped.state.value.left)

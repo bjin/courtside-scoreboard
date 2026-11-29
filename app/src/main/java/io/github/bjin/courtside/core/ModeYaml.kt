@@ -33,15 +33,59 @@ object ModeYaml {
         require(id != null && idPattern.matches(id)) { "Invalid mode id" }
         val name = root["name"] as? String
         require(name != null && name.isNotBlank() && name.length <= 80) { "Invalid mode name" }
-        val scoring = root["scoring"].fields("scoring", "game")
-        val game = scoring["game"].fields("game", "max_points")
-        val cap = game["max_points"] as? Int
-        require(cap != null && cap in 1..99) { "max_points must be between 1 and 99" }
+        val scoring = root["scoring"].fields("scoring", "game", "set", "match")
+        val game = gameRules(scoring["game"])
+        val set = scoring["set"]?.fields("set", "win")?.let {
+            SetRules(winRule(it["win"], "min_games"))
+        }
+        val match = scoring["match"]?.fields("match", "win")?.let {
+            MatchRules(it["win"].fields("match win", "min_sets").number("min_sets", 1..9))
+        }
+        require((game.win != null) == (set != null) && (set != null) == (match != null)) {
+            "Game, set and match win rules must be declared together"
+        }
         val display = root["display"].fields("display", "media_title", "serve_indicator")
-        require(display["media_title"] == listOf("points")) { "Invalid media_title" }
+        val levels = if (set == null) listOf("points") else listOf("points", "games", "sets")
+        require(display["media_title"] == levels) { "Invalid media_title" }
         val indicator = display["serve_indicator"]
         require(indicator == null || indicator == "last_point_winner") { "Invalid serve_indicator" }
-        return ScoringMode(id, name, cap, indicator != null, source)
+        return ScoringMode(id, name, game, set, match, indicator != null, source)
+    }
+
+    private fun gameRules(value: Any?): GameRules {
+        val game = value.fields("game", "max_points", "point_labels", "advantage_label", "win")
+        val cap = if ("max_points" in game) game.number("max_points", 1..99) else null
+        val win = game["win"]?.let { winRule(it, "min_points") }
+        require((cap == null) != (win == null)) { "Declare either max_points or a game win rule" }
+
+        val labels = if ("point_labels" in game) {
+            val raw = game["point_labels"] as? List<*>
+            require(win != null && raw != null && raw.size == win.minimum) { "Invalid point_labels" }
+            raw.map { it.scoreLabel() }
+        } else {
+            emptyList()
+        }
+        val advantage = game["advantage_label"]?.scoreLabel()
+        require(labels.isEmpty() == (advantage == null) && (advantage == null || win?.margin == 2)) {
+            "Point labels require an advantage label and a margin of two"
+        }
+        return GameRules(cap, labels, advantage, win)
+    }
+
+    private fun winRule(value: Any?, threshold: String): WinRule {
+        val rule = value.fields("win", threshold, "margin")
+        return WinRule(rule.number(threshold, 1..99), rule.number("margin", 1..99))
+    }
+
+    private fun Map<*, *>.number(key: String, range: IntRange): Int {
+        val value = this[key] as? Int
+        require(value != null && value in range) { "$key must be in $range" }
+        return value
+    }
+
+    private fun Any?.scoreLabel(): String {
+        require(this is String && isNotBlank() && length <= 8 && none { it.isISOControl() }) { "Invalid score label" }
+        return this
     }
 
     private fun Any?.fields(label: String, vararg names: String): Map<*, *> {

@@ -72,4 +72,5 @@
     <string name="about_text" translatable="false">Score digits: B612 Bold (subset), © The B612 Project Authors, SIL Open Font License 1.1.</string>
     <string name="about_mit_summary">MIT: freely use, modify, share and sell; retain copyright and license notices; no warranty.</string>
     <string name="about_privacy">No network access, accounts, ads or analytics.</string>
+    <string name="status_match_finished">Match finished</string>
 </resources>

@@ -63,4 +63,5 @@
     <string name="language_system">系統語言</string>
     <string name="about_privacy">不存取網路，無帳號、廣告或資料分析。</string>
     <string name="about_mit_summary">MIT：可自由使用、修改、散布及銷售；須保留版權及授權聲明，不提供擔保。</string>
+    <string name="status_match_finished">比賽結束</string>
 </resources>

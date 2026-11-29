@@ -262,6 +262,7 @@ class ScoreboardService : Service() {
                 ActionKind.RESET_ARMED -> R.string.status_reset_cancelled
                 ActionKind.NOTHING_TO_UNDO -> R.string.status_nothing_to_undo
                 ActionKind.MAX_SCORE -> R.string.status_max
+                ActionKind.MATCH_FINISHED -> R.string.status_match_finished
             }
         },
     )

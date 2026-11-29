@@ -12,8 +12,10 @@ import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.badmintonMode
 import io.github.bjin.courtside.core.badmintonYaml
+import io.github.bjin.courtside.core.bundledModeYaml
 import io.github.bjin.courtside.core.watchTitle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 
 class ScoringSteps {
     private lateinit var state: ScoreState
@@ -27,9 +29,53 @@ class ScoringSteps {
         state = ScoreState.empty(ModeYaml.decode(source))
     }
 
-    @When("the left team wins {int} rallies")
+    @Given("the bundled {string} mode")
+    fun bundledMode(id: String) {
+        state = ScoreState.empty(ModeYaml.decode(bundledModeYaml(id)))
+    }
+
+    @When("the left team wins {int} rally/rallies")
     fun leftRallies(count: Int) {
         repeat(count) { state = state.point(Side.LEFT) }
+    }
+
+    @When("the right team wins {int} rally/rallies")
+    fun rightRallies(count: Int) {
+        repeat(count) { state = state.point(Side.RIGHT) }
+    }
+
+    @When("the left team wins {int} straight game/games")
+    fun leftGames(count: Int) = leftRallies(count * 4)
+
+    @When("the right team wins {int} straight game/games")
+    fun rightGames(count: Int) = rightRallies(count * 4)
+
+    @Then("the point labels are {string} to {string}")
+    fun pointLabels(left: String, right: String) {
+        assertEquals(left, state.pointsLabel(Side.LEFT))
+        assertEquals(right, state.pointsLabel(Side.RIGHT))
+    }
+
+    @Then("the game score is {int} to {int}")
+    fun gameScore(left: Int, right: Int) {
+        assertEquals(left, state.gamesOf(Side.LEFT))
+        assertEquals(right, state.gamesOf(Side.RIGHT))
+    }
+
+    @Then("the set score is {int} to {int}")
+    fun setScore(left: Int, right: Int) {
+        assertEquals(left, state.setsOf(Side.LEFT))
+        assertEquals(right, state.setsOf(Side.RIGHT))
+    }
+
+    @Then("the left team has won the match")
+    fun leftWon() {
+        assertEquals(Side.LEFT, state.matchWinner)
+    }
+
+    @Then("the match is still in progress")
+    fun matchInProgress() {
+        assertNull(state.matchWinner)
     }
 
     @Given("a legacy badminton save with history {string} and sides swapped")

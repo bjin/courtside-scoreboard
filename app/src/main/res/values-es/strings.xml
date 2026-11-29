@@ -63,4 +63,5 @@
     <string name="log_ignored">ignorado</string>
     <string name="about_privacy">Sin acceso a la red, cuentas, anuncios ni análisis de uso.</string>
     <string name="about_mit_summary">MIT: uso, modificación, distribución y venta libres; conserva los avisos de copyright y licencia; sin garantía.</string>
+    <string name="status_match_finished">Partido terminado</string>
 </resources>

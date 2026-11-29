@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Bin Jin <bjin@protonmail.com>
+# SPDX-License-Identifier: MIT
+schema_version: 1
+id: padel
+name: Padel
+scoring:
+  game:
+    point_labels: ["0", "15", "30", "40"]
+    advantage_label: "AV"
+    win:
+      min_points: 4
+      margin: 2
+  set:
+    win:
+      min_games: 6
+      margin: 2
+  match:
+    win:
+      min_sets: 2
+display:
+  media_title: [points, games, sets]

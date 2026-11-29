@@ -331,6 +331,7 @@ private fun feedbackMessage(feedback: Feedback): String? {
         ActionKind.SWAP -> R.string.msg_swapped
         ActionKind.NOTHING_TO_UNDO -> R.string.msg_nothing_to_undo
         ActionKind.MAX_SCORE -> R.string.msg_max_score
+        ActionKind.MATCH_FINISHED -> R.string.status_match_finished
         ActionKind.RESET_ARMED -> null
     }
     return id?.let { stringResource(it) }

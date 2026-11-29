@@ -35,6 +35,7 @@ enum class ActionKind {
     RESET_ARMED,
     NOTHING_TO_UNDO,
     MAX_SCORE,
+    MATCH_FINISHED,
 }
 
 /** A user-visible outcome; [serial] distinguishes repeated identical outcomes. */
@@ -93,7 +94,13 @@ class ScoreboardController(
         cancelPendingReset()
         val before = _state.value
         val after = before.point(side)
-        if (after === before) return emit(ActionKind.MAX_SCORE, setOf(side), source)
+        if (after === before) {
+            return if (before.matchWinner != null) {
+                emit(ActionKind.MATCH_FINISHED, emptySet(), source)
+            } else {
+                emit(ActionKind.MAX_SCORE, setOf(side), source)
+            }
+        }
         commit(after)
         return emit(ActionKind.POINT, setOf(side), source)
     }

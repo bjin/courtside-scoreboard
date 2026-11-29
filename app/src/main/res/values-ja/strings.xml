@@ -66,4 +66,5 @@
     <string name="log_ignored">無視</string>
     <string name="about_privacy">ネットワークアクセス、アカウント、広告、利用状況の分析はありません。</string>
     <string name="about_mit_summary">MIT：使用・改変・再配布・販売は自由です。著作権と許諾の表示を保持してください。無保証です。</string>
+    <string name="status_match_finished">試合終了</string>
 </resources>

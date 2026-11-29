@@ -67,12 +67,12 @@ class ScoreStateTest {
 
     @Test
     fun scoreIsCappedAtMaxPerSideWithoutRecordingHistory() {
-        val full = (1..badmintonMode.maxPoints).fold(emptyBadminton) { s, _ -> s.point(L) }
+        val full = (1..badmintonCap).fold(emptyBadminton) { s, _ -> s.point(L) }
         assertEquals(99, full.left)
         assertSame(full, full.point(L))
         val other = full.point(R)
         assertEquals(1, other.right)
-        assertEquals(badmintonMode.maxPoints + 1, other.history.size)
+        assertEquals(badmintonCap + 1, other.history.size)
     }
 
     @Test
@@ -117,8 +117,8 @@ class ScoreStateTest {
     @Test
     fun decodeRejectsCorruptHistory() {
         assertNull(ScoreState.decode("AAX", swapped = false, mode = badmintonMode))
-        assertNull(ScoreState.decode("A".repeat(badmintonMode.maxPoints + 1), swapped = false, mode = badmintonMode))
+        assertNull(ScoreState.decode("A".repeat(badmintonCap + 1), swapped = false, mode = badmintonMode))
         assertEquals(emptyBadminton, ScoreState.decode("", swapped = false, mode = badmintonMode))
-        assertTrue(ScoreState.decode("B".repeat(badmintonMode.maxPoints), swapped = true, mode = badmintonMode)!!.left == 99)
+        assertTrue(ScoreState.decode("B".repeat(badmintonCap), swapped = true, mode = badmintonMode)!!.left == 99)
     }
 }

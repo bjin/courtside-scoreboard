@@ -15,7 +15,9 @@ enum class Side {
  */
 enum class Team(val code: Char) {
     A('A'),
-    B('B'),
+    B('B');
+
+    val opponent: Team get() = if (this == A) B else A
 }
 
 /**
@@ -27,15 +29,19 @@ enum class Team(val code: Char) {
 class ScoreState private constructor(
     val mode: ScoringMode,
     val history: List<Team>,
-    private val points: TeamPoints,
+    private val score: MatchScore,
     /** True when team A is displayed on the right (teams changed ends). */
     val swapped: Boolean,
 ) {
-    val left: Int get() = points[teamOn(Side.LEFT)]
-    val right: Int get() = points[teamOn(Side.RIGHT)]
+    val left: Int get() = score.points[teamOn(Side.LEFT)]
+    val right: Int get() = score.points[teamOn(Side.RIGHT)]
     val canUndo: Boolean get() = history.isNotEmpty()
+    val matchWinner: Side? get() = score.winner?.let(::sideOf)
 
     fun scoreOf(side: Side): Int = if (side == Side.LEFT) left else right
+    fun pointsLabel(side: Side): String = mode.game.label(score.points, teamOn(side))
+    fun gamesOf(side: Side): Int = score.games[teamOn(side)]
+    fun setsOf(side: Side): Int = score.sets[teamOn(side)]
 
     fun teamOn(side: Side): Team = if ((side == Side.LEFT) != swapped) Team.A else Team.B
 
@@ -50,20 +56,20 @@ class ScoreState private constructor(
     /** Adds one point to [side] when allowed by the active rules. */
     fun point(side: Side): ScoreState {
         val team = teamOn(side)
-        val next = mode.strategy.point(points, team)
-        return if (next === points) this else ScoreState(mode, history + team, next, swapped)
+        val next = mode.strategy.point(score, team)
+        return if (next === score) this else ScoreState(mode, history + team, next, swapped)
     }
 
     /** Reverses the most recent point; returns `this` when there is nothing to undo. */
     fun undo(): ScoreState {
         if (!canUndo) return this
         val earlier = history.dropLast(1)
-        val previous = earlier.fold(TeamPoints(), mode.strategy::point)
+        val previous = earlier.fold(MatchScore(), mode.strategy::point)
         return ScoreState(mode, earlier, previous, swapped)
     }
 
     /** Teams change ends: the scores trade places, history (per team) is kept. */
-    fun swapSides(): ScoreState = ScoreState(mode, history, points, !swapped)
+    fun swapSides(): ScoreState = ScoreState(mode, history, score, !swapped)
 
     /** Back to 0 : 0 with an empty history. */
     fun reset(): ScoreState = empty(mode)
@@ -79,7 +85,7 @@ class ScoreState private constructor(
     override fun toString(): String = "ScoreState($left : $right, swapped=$swapped, history=${encodeHistory()})"
 
     companion object {
-        fun empty(mode: ScoringMode): ScoreState = ScoreState(mode, emptyList(), TeamPoints(), swapped = false)
+        fun empty(mode: ScoringMode): ScoreState = ScoreState(mode, emptyList(), MatchScore(), swapped = false)
 
         /**
          * Rebuilds a state by replaying [encodedHistory]. Returns null for anything that could not
@@ -87,19 +93,19 @@ class ScoreState private constructor(
          */
         fun decode(encodedHistory: String, swapped: Boolean, mode: ScoringMode): ScoreState? {
             val history = ArrayList<Team>(encodedHistory.length)
-            var points = TeamPoints()
+            var score = MatchScore()
             for (code in encodedHistory) {
                 val team = when (code) {
                     Team.A.code -> Team.A
                     Team.B.code -> Team.B
                     else -> return null
                 }
-                val next = mode.strategy.point(points, team)
-                if (next === points) return null
-                points = next
+                val next = mode.strategy.point(score, team)
+                if (next === score) return null
+                score = next
                 history += team
             }
-            return ScoreState(mode, history, points, swapped)
+            return ScoreState(mode, history, score, swapped)
         }
     }
 }

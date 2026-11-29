@@ -66,4 +66,5 @@
     <string name="log_ignored">무시됨</string>
     <string name="about_privacy">네트워크 접속, 계정, 광고, 분석 기능이 없습니다.</string>
     <string name="about_mit_summary">MIT: 사용·수정·배포·판매는 자유이며, 저작권 및 허가 고지를 유지해야 합니다. 보증은 제공되지 않습니다.</string>
+    <string name="status_match_finished">경기 종료</string>
 </resources>
