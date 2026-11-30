@@ -30,7 +30,7 @@ data class Palette(
     fun flashFor(kind: ActionKind): Color? = when (kind) {
         ActionKind.POINT, ActionKind.SWAP -> pointFlash
         ActionKind.UNDO, ActionKind.RESET, ActionKind.MAX_SCORE -> warnFlash
-        ActionKind.RESET_ARMED, ActionKind.NOTHING_TO_UNDO -> null
+        ActionKind.RESET_ARMED, ActionKind.NOTHING_TO_UNDO, ActionKind.MATCH_FINISHED -> null
     }
 
     companion object {

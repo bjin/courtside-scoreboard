@@ -12,7 +12,7 @@
     <string name="status_reset_armed">음량을 다시 조작하면 초기화</string>
     <string name="status_reset_cancelled">초기화 취소됨</string>
     <string name="status_nothing_to_undo">되돌릴 작업 없음</string>
-    <string name="status_max">최대 99점</string>
+    <string name="status_max">최대 %1$d점</string>
 
     <string name="channel_name">점수판</string>
     <string name="notification_text">코트사이드 실행 중 · 워치 제어 활성화됨</string>
@@ -28,11 +28,11 @@
     <string name="msg_reset">0 : 0으로 초기화</string>
     <string name="msg_swapped">좌우 전환 완료</string>
     <string name="msg_nothing_to_undo">되돌릴 작업 없음</string>
-    <string name="msg_max_score">최대 점수는 99점입니다</string>
+    <string name="msg_max_score">최대 점수는 %1$d점입니다</string>
     <string name="hint_hold_reset">화면이 가득 찰 때까지 초기화를 길게 누르세요</string>
     <string name="hint_back_again">뒤로 가기를 다시 누르면 점수판이 종료됩니다</string>
-    <string name="cd_left_score">왼쪽 점수 %1$d점. 탭하면 1점 추가됩니다.</string>
-    <string name="cd_right_score">오른쪽 점수 %1$d점. 탭하면 1점 추가됩니다.</string>
+    <string name="cd_left_score">왼쪽 점수 %1$s점. 탭하면 1점 추가됩니다.</string>
+    <string name="cd_right_score">오른쪽 점수 %1$s점. 탭하면 1점 추가됩니다.</string>
     <string name="cd_serving">직전 득점으로 다음 서브권 획득</string>
     <string name="cd_toggle_theme">밝은 배경과 어두운 배경 전환</string>
     <string name="cd_menu">메뉴</string>
@@ -66,4 +66,23 @@
     <string name="log_ignored">무시됨</string>
     <string name="about_privacy">네트워크 접속, 계정, 광고, 분석 기능이 없습니다.</string>
     <string name="about_mit_summary">MIT: 사용·수정·배포·판매는 자유이며, 저작권 및 허가 고지를 유지해야 합니다. 보증은 제공되지 않습니다.</string>
+    <string name="status_match_finished">경기 종료</string>
+    <string name="scoring_mode_current">모드: %1$s</string>
+    <string name="scoring_mode_change_title">점수 계산 모드를 변경할까요?</string>
+    <string name="scoring_mode_change_body">%1$s 모드로 새 경기를 시작할까요? 현재 점수와 기록이 삭제됩니다.</string>
+    <string name="scoring_mode_start">새 경기 시작</string>
+    <string name="cd_left_final">왼쪽 최종 점수: %1$d세트.</string>
+    <string name="cd_right_final">오른쪽 최종 점수: %1$d세트.</string>
+    <string name="cd_game_set_score">%1$d게임, %2$d세트.</string>
+    <string name="match_games_sets">게임 %1$d–%2$d · 세트 %3$d–%4$d</string>
+    <string name="match_tie_break">타이브레이크</string>
+    <string name="match_final_sets">경기 종료 · 최종 세트 점수</string>
+    <string name="media_games_prefix">G</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">종료</string>
+    <string name="scoring_mode_import">모드 가져오기</string>
+    <string name="scoring_mode_imported">%1$s 모드를 가져왔습니다. 경기를 시작하려면 모드에서 선택하세요.</string>
+    <string name="scoring_mode_import_unreadable">모드 파일을 읽을 수 없습니다.</string>
+    <string name="scoring_mode_import_invalid">규칙이 잘못되었거나 예약된 모드 ID를 사용하고 있습니다.</string>
+    <string name="match_super_tie_break">슈퍼 타이브레이크 · 세트 %1$d–%2$d</string>
 </resources>

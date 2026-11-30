@@ -35,6 +35,7 @@ enum class ActionKind {
     RESET_ARMED,
     NOTHING_TO_UNDO,
     MAX_SCORE,
+    MATCH_FINISHED,
 }
 
 /** A user-visible outcome; [serial] distinguishes repeated identical outcomes. */
@@ -44,6 +45,7 @@ data class Feedback(
     /** Display sides whose score changed (or would have, for [ActionKind.MAX_SCORE]). */
     val sides: Set<Side>,
     val source: InputSource,
+    val scoreLimit: Int? = null,
 )
 
 /** What arrived from a media controller, for the on-device diagnostics list. */
@@ -93,7 +95,13 @@ class ScoreboardController(
         cancelPendingReset()
         val before = _state.value
         val after = before.point(side)
-        if (after === before) return emit(ActionKind.MAX_SCORE, setOf(side), source)
+        if (after === before) {
+            return if (before.matchWinner != null) {
+                emit(ActionKind.MATCH_FINISHED, emptySet(), source)
+            } else {
+                emit(ActionKind.MAX_SCORE, setOf(side), source, scoreLimit = before.mode.game.maxPoints)
+            }
+        }
         commit(after)
         return emit(ActionKind.POINT, setOf(side), source)
     }
@@ -111,6 +119,14 @@ class ScoreboardController(
         cancelPendingReset()
         commit(_state.value.reset())
         return emit(ActionKind.RESET, BOTH_SIDES, source)
+    }
+
+    /** Called after the player confirms the new mode in the menu. */
+    fun selectMode(mode: ScoringMode) {
+        if (_state.value.mode == mode) return
+        cancelPendingReset()
+        _feedback.value = null
+        commit(ScoreState.empty(mode))
     }
 
     fun swapSides(source: InputSource): Feedback {
@@ -178,8 +194,8 @@ class ScoreboardController(
         store.save(newState)
     }
 
-    private fun emit(kind: ActionKind, sides: Set<Side>, source: InputSource): Feedback =
-        Feedback(++serial, kind, sides, source).also { _feedback.value = it }
+    private fun emit(kind: ActionKind, sides: Set<Side>, source: InputSource, scoreLimit: Int? = null): Feedback =
+        Feedback(++serial, kind, sides, source, scoreLimit).also { _feedback.value = it }
 
     private fun log(input: RemoteInput, outcome: Feedback?) {
         val entry = RemoteLogEntry(wallTimeMillis(), input.description, input.caller, outcome)

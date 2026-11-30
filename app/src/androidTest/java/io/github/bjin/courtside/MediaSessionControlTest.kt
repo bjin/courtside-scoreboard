@@ -14,6 +14,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.bjin.courtside.core.InputSource
+import io.github.bjin.courtside.data.LanguageStore
 import io.github.bjin.courtside.ui.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -40,6 +41,7 @@ class MediaSessionControlTest {
     fun connect() {
         instrumentation.runOnMainSync {
             app.settings.update { it.copy(volumeReset = true, highlightServer = true) }
+            app.controller.selectMode(app.bundledModes.first())
             app.controller.reset(InputSource.TOUCH)
         }
         val token = waitFor("session token") { app.sessionToken.value }
@@ -60,6 +62,30 @@ class MediaSessionControlTest {
         awaitTitle("○ 0 : 1 ●")
         assertEquals(PlaybackState.STATE_PLAYING, controller.playbackState?.state)
         assertEquals(app.getString(R.string.status_undo), metadata(MediaMetadata.METADATA_KEY_ARTIST))
+    }
+
+    @Test
+    fun padelMediaButtonsPublishPointsAndTrackPhysicalSides() {
+        val context = LanguageStore.localizedContext(app)
+        val games = context.getString(R.string.media_games_prefix)
+        val sets = context.getString(R.string.media_sets_prefix)
+        val details = " · ${games}0–0 · ${sets}0–0"
+        instrumentation.runOnMainSync {
+            app.controller.selectMode(app.bundledModes.single { it.id == "padel" })
+        }
+        awaitTitle("0–0$details")
+        val transport = controller.transportControls
+        repeat(3) {
+            transport.skipToPrevious()
+            transport.skipToNext()
+        }
+        transport.skipToPrevious()
+        awaitTitle("AV–40$details")
+        instrumentation.runOnMainSync { app.controller.swapSides(InputSource.TOUCH) }
+        awaitTitle("40–AV$details")
+        transport.pause()
+        awaitTitle("40–40$details")
+        assertEquals("40–40$details", metadata(MediaMetadata.METADATA_KEY_DISPLAY_TITLE))
     }
 
     @Test

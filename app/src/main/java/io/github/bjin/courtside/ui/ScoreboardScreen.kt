@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +79,7 @@ import io.github.bjin.courtside.core.ScoreLayout
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.core.TapGuard
+import io.github.bjin.courtside.core.TieBreak
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -141,7 +143,7 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
     val scope = rememberCoroutineScope()
     val message = remember { TransientMessage() }
     val flashes = rememberSideFlashes(ui.feedback, palette)
-    val server = if (ui.highlightServer) ui.score.lastPointSide else null
+    val server = if (ui.highlightServer && ui.score.mode.showLastPointWinner) ui.score.lastPointSide else null
     val tapGuard = remember { TapGuard() }
     val resetHold = remember { Animatable(0f) }
 
@@ -154,6 +156,19 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
     }
     val holdHint = stringResource(R.string.hint_hold_reset)
     val servingText = stringResource(R.string.cd_serving)
+    val score = ui.score
+    val finished = score.matchWinner != null
+    val labels = Side.entries.associateWith { side ->
+        if (finished) score.setsOf(side).toString() else score.pointsLabel(side)
+    }
+    val labelGlyphs = remember(glyphs, labels) {
+        labels.filterValues { label -> label.any { it !in '0'..'9' } }
+            .mapValues { (_, label) -> glyphs.labelGlyph(label) }
+    }
+    val scoreWidth = max(
+        glyphs.metrics.blockWidth(ScoreLayout.MAX_DIGITS),
+        labels.maxOf { (side, label) -> labelGlyphs[side]?.inkWidth ?: glyphs.metrics.blockWidth(label.length) },
+    )
 
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.background)) {
         val width = constraints.maxWidth
@@ -164,15 +179,17 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
         val controlPx = with(density) { CONTROL.toPx() }
         val corners = Corner.entries.associateWith { safe.cornerInset(it, edge) }
         val band = max(with(density) { BAND.toPx() }, corners.values.maxOf { it.second } + controlPx + edge / 2f)
-        val geometry = remember(width, height, safe, glyphs, band) {
+        val summaryBand = if (score.mode.tracksSets) with(density) { 32.dp.toPx() } else 0f
+        val geometry = remember(width, height, safe, glyphs, band, summaryBand, scoreWidth) {
             ScoreLayout.compute(
                 width = width.toFloat(),
                 height = height.toFloat(),
                 metrics = glyphs.metrics,
                 safe = safe.cutout,
-                topBand = band,
+                topBand = band + summaryBand,
                 bottomBand = band,
                 cutouts = safe.cutoutRects,
+                scoreWidth = scoreWidth,
             )
         }
         val edgeGuard = with(density) { EDGE_GUARD.toPx() }
@@ -190,10 +207,19 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
                         actions.point(side)
                     }
                 }
-                val description = stringResource(
-                    if (side == Side.LEFT) R.string.cd_left_score else R.string.cd_right_score,
-                    ui.score.scoreOf(side),
-                )
+                val description = if (finished) {
+                    stringResource(if (side == Side.LEFT) R.string.cd_left_final else R.string.cd_right_final, score.setsOf(side))
+                } else {
+                    stringResource(
+                        if (side == Side.LEFT) R.string.cd_left_score else R.string.cd_right_score,
+                        labels.getValue(side),
+                    )
+                }
+                val gameAndSetDescription = if (score.mode.tracksSets && !finished && score.tieBreak != TieBreak.MATCH) {
+                    stringResource(R.string.cd_game_set_score, score.gamesOf(side), score.setsOf(side))
+                } else {
+                    null
+                }
                 Box(
                     Modifier
                         .width(with(density) { (if (side == Side.LEFT) geometry.dividerX else width - geometry.dividerX).toDp() })
@@ -208,13 +234,22 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
                                 drawRect(palette.warnFlash, topLeft = Offset(0f, top), size = Size(size.width, size.height - top))
                             }
                         }
-                        .scoreTaps(originX = if (side == Side.LEFT) 0f else geometry.dividerX, guard = tapGuard, onTap = onTap)
+                        .then(
+                            if (finished) Modifier else Modifier.scoreTaps(
+                                originX = if (side == Side.LEFT) 0f else geometry.dividerX,
+                                guard = tapGuard,
+                                onTap = onTap,
+                            ),
+                        )
                         .semantics {
                             contentDescription = description
                             if (side == server) stateDescription = servingText
-                            onClick {
-                                onTap()
-                                true
+                            if (gameAndSetDescription != null) stateDescription = gameAndSetDescription
+                            if (!finished) {
+                                onClick {
+                                    onTap()
+                                    true
+                                }
                             }
                         },
                 )
@@ -232,11 +267,46 @@ fun ScoreboardScreen(ui: ScoreboardUi, glyphs: DigitGlyphs, actions: ScoreboardA
             )
             with(glyphs) {
                 for (side in Side.entries) {
-                    val score = ui.score.scoreOf(side)
-                    val (x, baseline) = geometry.origin(side, digits = if (score >= 10) 2 else 1)
-                    drawScore(score, x, baseline, geometry.scale, palette.digits)
+                    val label = labels.getValue(side)
+                    val glyph = labelGlyphs[side]
+                    if (glyph != null) {
+                        with(glyph) { draw(geometry.box(side), geometry.scale, palette.digits) }
+                    } else {
+                        val (x, baseline) = geometry.origin(side, digits = label.length)
+                        drawScore(label, x, baseline, geometry.scale, palette.digits)
+                    }
                 }
             }
+        }
+
+        if (score.mode.tracksSets) {
+            val summary = when {
+                finished -> stringResource(R.string.match_final_sets)
+                score.tieBreak == TieBreak.MATCH -> stringResource(
+                    R.string.match_super_tie_break, score.setsOf(Side.LEFT), score.setsOf(Side.RIGHT),
+                )
+                else -> {
+                    val gamesAndSets = stringResource(
+                        R.string.match_games_sets,
+                        score.gamesOf(Side.LEFT), score.gamesOf(Side.RIGHT),
+                        score.setsOf(Side.LEFT), score.setsOf(Side.RIGHT),
+                    )
+                    if (score.tieBreak == TieBreak.SET) "${stringResource(R.string.match_tie_break)} · $gamesAndSets" else gamesAndSets
+                }
+            }
+            Text(
+                text = summary,
+                color = palette.digits,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset { IntOffset(0, band.roundToInt()) }
+                    .widthIn(max = with(density) { (width - 2f * max(safe.cutout.left, safe.cutout.right) - 2f * edge).coerceAtLeast(1f).toDp() })
+                    .noScoreZone(tapGuard, "match-summary"),
+            )
         }
 
         // Layer 3: controls. Each consumes its own touches, so they never count as score taps, and
@@ -331,9 +401,12 @@ private fun feedbackMessage(feedback: Feedback): String? {
         ActionKind.SWAP -> R.string.msg_swapped
         ActionKind.NOTHING_TO_UNDO -> R.string.msg_nothing_to_undo
         ActionKind.MAX_SCORE -> R.string.msg_max_score
+        ActionKind.MATCH_FINISHED -> R.string.status_match_finished
         ActionKind.RESET_ARMED -> null
     }
-    return id?.let { stringResource(it) }
+    if (id == null) return null
+    val limit = feedback.scoreLimit
+    return if (limit == null) stringResource(id) else stringResource(id, limit)
 }
 
 /**

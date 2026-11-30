@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,6 +26,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -48,6 +50,7 @@ import io.github.bjin.courtside.R
 import io.github.bjin.courtside.core.ActionKind
 import io.github.bjin.courtside.core.Feedback
 import io.github.bjin.courtside.core.RemoteLogEntry
+import io.github.bjin.courtside.core.ScoringMode
 import io.github.bjin.courtside.core.Side
 import io.github.bjin.courtside.data.AppLanguage
 import io.github.bjin.courtside.data.Settings
@@ -59,6 +62,11 @@ import java.util.Locale
 fun MenuDialog(
     settings: Settings,
     language: AppLanguage,
+    currentMode: ScoringMode,
+    modes: List<ScoringMode>,
+    onModeSelected: (ScoringMode) -> Unit,
+    onImportMode: () -> Unit,
+    importStatus: String?,
     onLanguageSelected: (AppLanguage) -> Unit,
     remoteLog: List<RemoteLogEntry>,
     onUpdate: ((Settings) -> Settings) -> Unit,
@@ -96,10 +104,19 @@ fun MenuDialog(
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                            ScoringModePicker(currentMode, modes, onModeSelected)
+                            TextButton(onClick = onImportMode) {
+                                Text(stringResource(R.string.scoring_mode_import))
+                            }
+                            importStatus?.let { Note(it) }
                             SectionTitle(stringResource(R.string.menu_section_display))
                             Toggle(R.string.setting_keep_screen_on, settings.keepScreenOn) { v -> onUpdate { it.copy(keepScreenOn = v) } }
                             Toggle(R.string.setting_max_brightness, settings.maxBrightness) { v -> onUpdate { it.copy(maxBrightness = v) } }
-                            Toggle(R.string.setting_highlight_server, settings.highlightServer) { v -> onUpdate { it.copy(highlightServer = v) } }
+                            if (currentMode.showLastPointWinner) {
+                                Toggle(R.string.setting_highlight_server, settings.highlightServer) { v ->
+                                    onUpdate { it.copy(highlightServer = v) }
+                                }
+                            }
                             Toggle(R.string.setting_lock_screen, settings.showOnLockScreen, R.string.setting_lock_screen_note) { v ->
                                 onUpdate { it.copy(showOnLockScreen = v) }
                             }
@@ -131,6 +148,49 @@ fun MenuDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ScoringModePicker(
+    currentMode: ScoringMode,
+    modes: List<ScoringMode>,
+    onSelected: (ScoringMode) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<ScoringMode?>(null) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Text(stringResource(R.string.scoring_mode_current, currentMode.name))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            for (mode in modes) {
+                DropdownMenuItem(
+                    text = { Text(mode.name) },
+                    onClick = {
+                        expanded = false
+                        if (mode != currentMode) pending = mode
+                    },
+                    modifier = Modifier.semantics { selected = mode == currentMode },
+                )
+            }
+        }
+    }
+    pending?.let { mode ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.scoring_mode_change_title)) },
+            text = { Text(stringResource(R.string.scoring_mode_change_body, mode.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pending = null
+                    onSelected(mode)
+                }) { Text(stringResource(R.string.scoring_mode_start)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pending = null }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
     }
 }
 
@@ -218,8 +278,8 @@ private fun LogLine(entry: RemoteLogEntry) {
 }
 
 @Composable
-private fun outcomeText(feedback: Feedback): String = stringResource(
-    when (feedback.kind) {
+private fun outcomeText(feedback: Feedback): String {
+    val id = when (feedback.kind) {
         ActionKind.POINT -> if (Side.LEFT in feedback.sides) R.string.status_point_left else R.string.status_point_right
         ActionKind.UNDO -> R.string.status_undo
         ActionKind.RESET -> R.string.status_reset
@@ -227,5 +287,8 @@ private fun outcomeText(feedback: Feedback): String = stringResource(
         ActionKind.RESET_ARMED -> R.string.status_reset_armed
         ActionKind.NOTHING_TO_UNDO -> R.string.status_nothing_to_undo
         ActionKind.MAX_SCORE -> R.string.status_max
-    },
-)
+        ActionKind.MATCH_FINISHED -> R.string.status_match_finished
+    }
+    val limit = feedback.scoreLimit
+    return if (limit == null) stringResource(id) else stringResource(id, limit)
+}

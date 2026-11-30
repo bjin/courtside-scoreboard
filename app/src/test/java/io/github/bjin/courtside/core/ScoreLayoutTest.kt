@@ -32,7 +32,7 @@ class ScoreLayoutTest {
         Screen(1280, 720, 2f), // small 16:9
     )
 
-    private fun layout(s: Screen): ScoreboardGeometry {
+    private fun layout(s: Screen, maxDigits: Int = ScoreLayout.MAX_DIGITS): ScoreboardGeometry {
         val band = 60f * s.density
         return ScoreLayout.compute(
             width = s.width.toFloat(),
@@ -41,7 +41,19 @@ class ScoreLayoutTest {
             safe = LayoutInsets(left = s.cutoutLeft),
             topBand = band,
             bottomBand = band,
+            scoreWidth = b612.blockWidth(maxDigits),
         )
+    }
+
+    @Test
+    fun threeDigitTiebreakScoresFitBothSidesAtEqualScale() {
+        for (screen in screens) {
+            val geometry = layout(screen, maxDigits = 3)
+            for (side in Side.entries) {
+                val ink = geometry.inkBounds(side, digits = 3)
+                assertTrue("$screen $side", geometry.box(side).contains(ink.inset(0.01f)))
+            }
+        }
     }
 
     @Test

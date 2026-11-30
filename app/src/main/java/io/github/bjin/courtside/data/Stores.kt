@@ -5,8 +5,10 @@ package io.github.bjin.courtside.data
 
 import android.content.Context
 import androidx.core.content.edit
+import io.github.bjin.courtside.core.ScoreSnapshot
 import io.github.bjin.courtside.core.ScoreState
 import io.github.bjin.courtside.core.ScoreStore
+import io.github.bjin.courtside.core.ScoringMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,24 +18,28 @@ import kotlinx.coroutines.flow.asStateFlow
  * and writes the file on a background thread, so a change never delays the next frame; Android
  * flushes pending writes when the activity stops or the service finishes a command.
  */
-class PrefsScoreStore(context: Context) : ScoreStore {
+class PrefsScoreStore(context: Context, private val badminton: ScoringMode) : ScoreStore {
     private val prefs = context.getSharedPreferences("score", Context.MODE_PRIVATE)
 
-    override fun load(): ScoreState = ScoreState.decode(
-        encodedHistory = prefs.getString(KEY_HISTORY, "").orEmpty(),
+    override fun load(): ScoreState = ScoreSnapshot(
+        history = prefs.getString(KEY_HISTORY, "").orEmpty(),
         swapped = prefs.getBoolean(KEY_SWAPPED, false),
-    ) ?: ScoreState.EMPTY
+        modeYaml = prefs.getString(KEY_MODE_YAML, null),
+    ).restore(badminton)
 
     override fun save(state: ScoreState) {
+        val snapshot = ScoreSnapshot.from(state)
         prefs.edit {
-            putString(KEY_HISTORY, state.encodeHistory())
-            putBoolean(KEY_SWAPPED, state.swapped)
+            putString(KEY_HISTORY, snapshot.history)
+            putBoolean(KEY_SWAPPED, snapshot.swapped)
+            putString(KEY_MODE_YAML, snapshot.modeYaml)
         }
     }
 
     private companion object {
         const val KEY_HISTORY = "history"
         const val KEY_SWAPPED = "swapped"
+        const val KEY_MODE_YAML = "mode_yaml"
     }
 }
 

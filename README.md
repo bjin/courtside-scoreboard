@@ -4,7 +4,7 @@
 [![Latest release, including pre-releases](https://img.shields.io/github/v/release/bjin/courtside-scoreboard?include_prereleases)](https://github.com/bjin/courtside-scoreboard/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Turn an Android phone into a badminton scoreboard you can control from your wrist.**
+**Turn an Android phone into a badminton or padel scoreboard you can control from your wrist.**
 
 Place your phone beside the court in landscape orientation. Courtside shows two large scores,
 with digits designed to be readable from about 6 metres away. Add points by tapping the screen,
@@ -73,6 +73,29 @@ You do not need a watch or remote:
 
 The screen stays on by default. English, Simplified and Traditional Chinese, Japanese, Korean,
 German, French, and Spanish are available in the menu.
+
+### Score a padel match
+
+Open the menu, select **Padel** under **Mode**, then confirm to start a new match. The scoreboard
+tracks points, games, and sets. At 40–40, a pair needs two consecutive points to win the game.
+At 6–6 in games, the tie-break goes to at least seven points with a two-point lead. The first pair
+to win two sets wins the match.
+
+Touch and media controls work in both modes. A padel media title such as `40–30 · G4–3 · S1–0`
+puts the current points first, followed by games and sets. **UNDO** can reopen a completed game,
+set, or match. Use **SWAP** when the players change ends.
+
+### Import a scoring mode
+
+Open **Menu → Import a mode**, choose a YAML rule file, then select the imported mode under
+**Mode**. Courtside keeps a private copy, which works offline after the original file is moved
+or deleted. Importing an updated file with the same custom ID updates the catalog. The current
+match keeps its original rules until you confirm a new match.
+
+The [badminton](app/src/main/assets/modes/badminton.yaml) and [padel](app/src/main/assets/modes/padel.yaml)
+files show the supported structure. Give a custom mode its own ID and display name.
+The [super tie-break example](docs/modes/padel-super-tie-break.yaml) replaces the third padel set
+at 1–1 with a match tie-break to at least ten points, with a two-point lead.
 
 ## Install
 

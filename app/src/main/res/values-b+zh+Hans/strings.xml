@@ -12,7 +12,7 @@
     <string name="status_reset_armed">再按音量键 = 重置</string>
     <string name="status_reset_cancelled">已取消重置</string>
     <string name="status_nothing_to_undo">没有可撤销的操作</string>
-    <string name="status_max">最高 99 分</string>
+    <string name="status_max">最高 %1$d 分</string>
     <string name="channel_name">记分牌</string>
     <string name="notification_text">场边记分牌正在运行 · 手表控制已启用</string>
     <string name="action_swap">交换</string>
@@ -26,11 +26,11 @@
     <string name="msg_reset">重置为 0 : 0</string>
     <string name="msg_swapped">已交换双方</string>
     <string name="msg_nothing_to_undo">没有可撤销的操作</string>
-    <string name="msg_max_score">最高为 99 分</string>
+    <string name="msg_max_score">最高为 %1$d 分</string>
     <string name="hint_hold_reset">长按“重置”，直到屏幕填满</string>
     <string name="hint_back_again">再次返回以退出记分牌</string>
-    <string name="cd_left_score">左侧得分 %1$d。点按加一分。</string>
-    <string name="cd_right_score">右侧得分 %1$d。点按加一分。</string>
+    <string name="cd_left_score">左侧得分 %1$s。点按加一分。</string>
+    <string name="cd_right_score">右侧得分 %1$s。点按加一分。</string>
     <string name="cd_serving">赢得上一分，接下来发球</string>
     <string name="cd_toggle_theme">切换浅色或深色背景</string>
     <string name="cd_menu">菜单</string>
@@ -63,4 +63,23 @@
     <string name="language_system">系统语言</string>
     <string name="about_privacy">不访问网络，无账号、广告或数据分析。</string>
     <string name="about_mit_summary">MIT：可自由使用、修改、分发和销售；须保留版权及许可声明，不提供担保。</string>
+    <string name="status_match_finished">比赛结束</string>
+    <string name="scoring_mode_current">模式：%1$s</string>
+    <string name="scoring_mode_change_title">切换计分模式？</string>
+    <string name="scoring_mode_change_body">开始一场%1$s比赛？当前比分和历史记录将被清除。</string>
+    <string name="scoring_mode_start">开始新比赛</string>
+    <string name="cd_left_final">左侧最终比分：%1$d盘。</string>
+    <string name="cd_right_final">右侧最终比分：%1$d盘。</string>
+    <string name="cd_game_set_score">%1$d局，%2$d盘。</string>
+    <string name="match_games_sets">局 %1$d–%2$d · 盘 %3$d–%4$d</string>
+    <string name="match_tie_break">抢七</string>
+    <string name="match_final_sets">比赛结束 · 最终盘数</string>
+    <string name="media_games_prefix">局</string>
+    <string name="media_sets_prefix">盘</string>
+    <string name="media_match_finished">结束</string>
+    <string name="scoring_mode_import">导入模式</string>
+    <string name="scoring_mode_imported">已导入%1$s。在“模式”中选择它即可开始比赛。</string>
+    <string name="scoring_mode_import_unreadable">无法读取模式文件。</string>
+    <string name="scoring_mode_import_invalid">文件包含无效规则或使用了保留的模式标识。</string>
+    <string name="match_super_tie_break">抢十 · 盘 %1$d–%2$d</string>
 </resources>

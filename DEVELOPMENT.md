@@ -62,6 +62,8 @@ instrumented tests: uninstalling the app clears saved scores, history, and setti
 ```
 
 - `test` runs all JVM tests; `lintDebug` must remain free of errors.
+- English user-facing scoring scenarios live in `app/src/test/resources/features/` and run
+  with Cucumber as part of the JVM suite.
 - `connectedDebugAndroidTest` needs a connected device/emulator and drives the real
   `MediaSession` through `ScoreboardApp.sessionToken` and `MediaController`.
 - **Connected instrumentation uninstalls the app afterwards.** Do not use an installation whose
@@ -220,13 +222,13 @@ to signing secrets.
 
 ### State and input
 
-- `core/` is pure Kotlin. `ScoreState` stores point history by team (A/B) and replays scores
-  from that history, so history and score cannot disagree. Swap changes only the display
-  mapping; undo and serving-side highlighting follow the teams. Scores cap at 99.
+- `core/` is JVM-testable. `ScoreState` stores point history by team (A/B) and replays it
+  through the active scoring strategy. Swap changes only the display mapping. The bundled
+  `app/src/main/assets/modes/badminton.yaml` defines the badminton cap of 99 and the serving marker.
 - `ScoreboardController` owns all state on the main thread. Touch, session callbacks, and volume
-  pass through it. It saves history and swap state to SharedPreferences on every change and
-  exposes StateFlows plus the menu's remote-input log. State survives rotation, activity
-  recreation, and process restarts.
+  pass through it. It saves history, swap state, and a copy of the active mode YAML to
+  SharedPreferences on every change and exposes StateFlows plus the menu's remote-input log.
+  Older saves without mode YAML use the bundled badminton definition.
 - `TapGuard` accepts one finger, no movement beyond touch slop, and a duration of at most 0.8 s.
   A scoring touch cannot begin on a message, inside a control's 1.5× exclusion zone, or within
   24 dp of the rounded display edge. System-bar swipes and near-miss controls must not score.
@@ -242,6 +244,19 @@ to signing secrets.
   every change. The default title is `● L : R ○` or `○ L : R ●`; before a point both marks
   are hollow. Spaces distinguish circles from zeroes. With highlighting off, use `L : R`.
   The subtitle/status describes the last action, including the armed-reset prompt.
+
+### Scoring mode files
+
+- Version 1 mode files have a unique `id`, a display `name`, scoring rules and media display
+  settings. Bundled and imported modes use the same decoder and strategy.
+- A capped counter declares `scoring.game.max_points`. A match declares game, set and match
+  victory thresholds. A labelled game can use `point_labels` and `advantage_label`.
+- A set can start a numeric `tie_break` at equal games. A match can use
+  `deciding_tie_break` at equal sets to replace the final set. Each tie-break specifies
+  its own point threshold and margin.
+- Start with the [bundled modes](app/src/main/assets/modes) or the
+  [super tie-break example](docs/modes/padel-super-tie-break.yaml), which is also exercised by
+  the Gherkin suite.
 
 ### Media service
 
@@ -280,9 +295,9 @@ of raw buttons, volume, and state is intentional.
 
 - `ui/` uses Jetpack Compose. The window is immersive and edge-to-edge; a swipe temporarily
   reveals system bars. Force LTR: left/right are physical court sides, independent of locale.
-- `ScoreLayout` derives geometry from the actual window, not a fixed resolution. Two tabular
-  digits fill each half; all scores and both sides share one scale so reaching 10 does not
-  cause a size jump. Exact ink bounds, not text layout boxes, determine the fit.
+- `ScoreLayout` derives geometry from the actual window. The standard layout reserves room
+  for two tabular digits, so reaching 10 keeps the same scale. A longer tie-break score or
+  wider label increases the space reserved for both sides. The fit uses exact ink bounds.
 - The digits are vector outlines from `app/src/main/res/font/score_digits.ttf`, the B612 Bold
   0–9 subset. Cutout rectangles intersecting digit rows push that side's margin inward;
   rounded corners move corner controls inward. Keep scores and controls clear of both.
@@ -396,3 +411,5 @@ compatibility into an unqualified claim that every watch, headset, or phone work
 First-party code and documentation use the [MIT License](LICENSE), with copyright holder
 **Bin Jin <bjin@protonmail.com>**. Preserve the B612 OFL notices and other third-party notices,
 including those in the Gradle wrapper; do not relabel them as first-party MIT material.
+The bundled YAML decoder uses SnakeYAML under the
+[Apache License 2.0](app/src/main/assets/licenses/SnakeYAML-Apache-2.0.txt).

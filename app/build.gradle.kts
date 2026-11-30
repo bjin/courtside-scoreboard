@@ -66,6 +66,9 @@ android {
         // Core logic references android.view.KeyEvent constants only; keep JVM tests Android-free.
         unitTests.isReturnDefaultValues = true
     }
+    sourceSets.getByName("test").resources.directories.addAll(
+        listOf("src/main/assets/modes", rootProject.file("docs/modes").absolutePath),
+    )
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -87,9 +90,12 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.snake.yaml)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.cucumber.java)
+    testImplementation(libs.cucumber.junit)
 
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -15,7 +15,7 @@
     <string name="status_reset_armed">Volume again = RESET</string>
     <string name="status_reset_cancelled">Reset cancelled</string>
     <string name="status_nothing_to_undo">Nothing to undo</string>
-    <string name="status_max">Max 99</string>
+    <string name="status_max">Max %1$d</string>
 
     <string name="channel_name">Scoreboard</string>
     <string name="notification_text">Courtside running · watch control active</string>
@@ -32,11 +32,11 @@
     <string name="msg_reset">Reset to 0 : 0</string>
     <string name="msg_swapped">Sides swapped</string>
     <string name="msg_nothing_to_undo">Nothing to undo</string>
-    <string name="msg_max_score">99 is the maximum</string>
+    <string name="msg_max_score">%1$d is the maximum</string>
     <string name="hint_hold_reset">Hold RESET until the screen fills up</string>
     <string name="hint_back_again">Back again to leave the scoreboard</string>
-    <string name="cd_left_score">Left score %1$d. Tap to add a point.</string>
-    <string name="cd_right_score">Right score %1$d. Tap to add a point.</string>
+    <string name="cd_left_score">Left score %1$s. Tap to add a point.</string>
+    <string name="cd_right_score">Right score %1$s. Tap to add a point.</string>
     <string name="cd_serving">Won the last point, serves next</string>
     <string name="cd_toggle_theme">Switch between light and dark background</string>
     <string name="cd_menu">Menu</string>
@@ -72,4 +72,23 @@
     <string name="about_text" translatable="false">Score digits: B612 Bold (subset), © The B612 Project Authors, SIL Open Font License 1.1.</string>
     <string name="about_mit_summary">MIT: freely use, modify, share and sell; retain copyright and license notices; no warranty.</string>
     <string name="about_privacy">No network access, accounts, ads or analytics.</string>
+    <string name="status_match_finished">Match finished</string>
+    <string name="scoring_mode_current">Mode: %1$s</string>
+    <string name="scoring_mode_change_title">Change scoring mode?</string>
+    <string name="scoring_mode_change_body">Start a new %1$s match? The current match and its undo history will be cleared.</string>
+    <string name="scoring_mode_start">Start new match</string>
+    <string name="cd_left_final">Left final score: %1$d sets.</string>
+    <string name="cd_right_final">Right final score: %1$d sets.</string>
+    <string name="cd_game_set_score">%1$d games, %2$d sets.</string>
+    <string name="match_games_sets">Games %1$d–%2$d · Sets %3$d–%4$d</string>
+    <string name="match_tie_break">Tie-break</string>
+    <string name="match_final_sets">Match finished · Final score in sets</string>
+    <string name="media_games_prefix">G</string>
+    <string name="media_sets_prefix">S</string>
+    <string name="media_match_finished">Final</string>
+    <string name="scoring_mode_import">Import a mode</string>
+    <string name="scoring_mode_imported">Imported %1$s. Select it under Mode to start a match.</string>
+    <string name="scoring_mode_import_unreadable">Could not read the mode file.</string>
+    <string name="scoring_mode_import_invalid">This file has invalid rules or uses a reserved mode ID.</string>
+    <string name="match_super_tie_break">Super tie-break · Sets %1$d–%2$d</string>
 </resources>
