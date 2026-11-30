@@ -1,13 +1,13 @@
 <!-- Copyright (c) 2026 Bin Jin <bjin@protonmail.com> -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# US-07 · Importer un mode YAML hors ligne
+# US-07 · Import a YAML mode offline
 
-En tant que joueur, je veux importer un fichier de règles dans Courtside et sélectionner le mode sans réinstaller l’application.
+As a player, I want to import a rules file into Courtside and select the mode without reinstalling the app.
 
-- Le sélecteur Android charge un YAML compatible, le catalogue le rend sélectionnable et la copie locale reste utilisable après redémarrage.
-- Un fichier rejeté laisse la partie et le catalogue intacts. Réimporter l’identifiant d’un mode personnalisé actualise le catalogue et conserve les règles de la partie en cours. (**AC-9**, **AC-10**)
+- The Android picker loads a compatible YAML file, the catalog makes the mode selectable, and the local copy remains available after restart.
+- A rejected file leaves the match and catalog unchanged. Reimporting a custom mode ID updates the catalog and preserves the rules of the current match. (**AC-9**, **AC-10**)
 
-## Analyse technique
+## Technical analysis
 
-Le sélecteur de documents Android donne un accès ponctuel au fichier choisi. La lecture et le décodage bornés se font hors du thread principal. Le catalogue réserve les identifiants embarqués et ne publie un mode qu’après validation complète. Une transaction enregistre le YAML importé et le catalogue remplace la définition précédente par identifiant. La sauvegarde du match conserve sa propre copie du YAML et la confirmation de sélection reste le seul point d’entrée qui remplace la partie.
+The Android document picker grants temporary access to the selected file. Bounded reading and decoding happen off the main thread. The catalog reserves bundled IDs and only publishes a mode after full validation. A transaction saves the imported YAML, and the catalog replaces the previous definition with the same ID. The match save keeps its own YAML copy, and mode selection confirmation remains the only entry point that replaces the match.

@@ -1,17 +1,17 @@
 <!-- Copyright (c) 2026 Bin Jin <bjin@protonmail.com> -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# US-08 · Jouer un super tie-break décisif
+# US-08 · Play a deciding super tie-break
 
-En tant que joueur de padel, je veux jouer une variante importée où un super tie-break remplace le troisième set.
+As a padel player, I want to play an imported variant where a super tie-break replaces the third set.
 
-- Un fichier d’exemple importable déclenche le jeu décisif à 1–1. Il conserve le tie-break de set ordinaire à 6–6 et sert de test de bout en bout du moteur configurable.
-- À 10–9, le match continue. À 11–9, le résultat est 2–1 en sets. L’écran et le titre média identifient la phase décisive et **UNDO** la rouvre. (**AC-7**, **AC-11**)
+- An importable example file starts the deciding tie-break at 1–1. It keeps the ordinary set tie-break at 6–6 and serves as an end-to-end test of the configurable engine.
+- At 10–9, the match continues. At 11–9, the result is 2–1 in sets. The screen and media title identify the deciding phase, and **UNDO** reopens it. (**AC-7**, **AC-11**)
 
-## Analyse technique
+## Technical analysis
 
-Le jeu décisif est une règle du match distincte du tie-break de set. Le seuil d’égalité doit laisser à chaque équipe exactement un set à gagner. Le moteur ouvre alors une phase numérique et la victoire au tie-break ajoute un set décisif. Le fichier d’exemple est partagé entre la documentation et le test Gherkin. Le replay traverse les mêmes transitions pour la sauvegarde et l’annulation.
+The deciding tie-break is a match rule distinct from the set tie-break. The tied score threshold must leave exactly one set for each team to win. The engine then opens a numeric phase, and winning the tie-break awards a deciding set. The example file is shared by the documentation and Gherkin test. Replay runs through the same transitions for saves and undo.
 
 ## Validation
 
-L’exemple a été importé hors ligne sur Android 17. L’écran et la MediaSession indiquent le super tie-break à 10–9 puis le résultat 2–1. Après redémarrage, la partie retrouve 10–9. Après la fin du match, **UNDO** rouvre ce score. La suite Gradle et les scénarios Gherkin passent.
+The example was imported offline on Android 17. The screen and MediaSession show the super tie-break at 10–9 and then the 2–1 result. After restart, the match restores 10–9. After the match ends, **UNDO** reopens that score. The Gradle suite and Gherkin scenarios pass.

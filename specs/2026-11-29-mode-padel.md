@@ -68,9 +68,9 @@ Le journal des points permet à **UNDO** de revenir avant un point décisif, mê
 
 | Incrément | Valeur livrée | Cartes dans l’ordre |
 | --- | --- | --- |
-| 1 · Badminton sur le moteur commun | Le compteur existant fonctionne depuis une définition embarquée et les parties sauvegardées restent reprenables. | [US-01 Compter en badminton](2026-11-29-mode-padel/US-01-badminton-embarque.md), [US-02 Reprendre une partie](2026-11-29-mode-padel/US-02-reprise-partie.md) |
-| 2 · Padel jouable | Un match complet est jouable sur le téléphone et avec les commandes média. | [US-03 Compter jeux et sets](2026-11-29-mode-padel/US-03-jeux-sets-padel.md), [US-04 Jouer un tie-break](2026-11-29-mode-padel/US-04-tie-break.md), [US-05 Choisir et jouer en padel](2026-11-29-mode-padel/US-05-selection-affichage.md), [US-06 Suivre le score via média](2026-11-29-mode-padel/US-06-score-media.md) |
-| 3 · Modes importables | Un joueur ajoute un mode compatible hors ligne et joue la variante super tie-break depuis un fichier. | [US-07 Importer un mode](2026-11-29-mode-padel/US-07-import-yaml.md), [US-08 Jouer un super tie-break](2026-11-29-mode-padel/US-08-super-tie-break.md) |
+| 1 · Badminton on the shared engine | The existing scoreboard runs from a bundled definition, and saved matches remain resumable. | [US-01 Score badminton](2026-11-29-mode-padel/US-01-score-badminton.md), [US-02 Resume a match](2026-11-29-mode-padel/US-02-resume-match.md) |
+| 2 · Playable padel | A complete match can be played on the phone and with media controls. | [US-03 Score games and sets](2026-11-29-mode-padel/US-03-padel-games-sets.md), [US-04 Play a tie-break](2026-11-29-mode-padel/US-04-tie-break.md), [US-05 Select and play padel](2026-11-29-mode-padel/US-05-select-display.md), [US-06 Follow the score through media](2026-11-29-mode-padel/US-06-media-score.md) |
+| 3 · Importable modes | A player can add a compatible mode offline and play the super tie-break variant from a file. | [US-07 Import a mode](2026-11-29-mode-padel/US-07-import-yaml.md), [US-08 Play a super tie-break](2026-11-29-mode-padel/US-08-super-tie-break.md) |
 
 ## 10. Plan de test
 
